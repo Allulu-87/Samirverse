@@ -50,9 +50,11 @@ async function renderGames(){
 const GLOBE='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="#3fb4ff"/><path d="M6 8c2 0 2 2 4 2s1 3 3 3 1 3 3 3M14 4c0 2-2 2-2 4s3 1 4 0 3 0 4 1" fill="none" stroke="#2bd17e" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="12" r="9.5" fill="none" stroke="#0b5e99" stroke-width="1.5"/></svg>';
 const nfmt=n=>Number(n).toLocaleString('en-US');
 async function renderWorld(fresh){
-  for(const g of C.GAMES){K.worldCount('/games/'+g.id+'/',fresh).then(n=>{const el=document.querySelector(`[data-world="${g.id}"]`);if(!el||n==null)return;el.querySelector('span').textContent=n===0?t('plays0'):n===1?t('plays1'):t('playsN',{n:nfmt(n)});el.hidden=false})}
-  let tot=await K.worldCount('TOTAL',fresh);if(tot==null||tot===0){const h=await K.worldCount('/',fresh);if(h!=null)tot=Math.max(tot||0,h)}
-  const v=$('#visits');if(v&&tot){v.querySelector('span').textContent=t('visitsN',{n:nfmt(tot)});v.hidden=false}}
+  /* ask for the site total first; if nobody has been counted yet, every game is 0 too, so no need to ask about each one */
+  let tot=await K.worldCount('TOTAL',fresh);if(tot==null&&fresh)tot=await K.worldCount('/',fresh);
+  const show=(id,n)=>{const el=document.querySelector(`[data-world="${id}"]`);if(!el||n==null)return;el.querySelector('span').textContent=n===0?t('plays0'):n===1?t('plays1'):t('playsN',{n:nfmt(n)});el.hidden=false};
+  for(const g of C.GAMES){if(tot===0)show(g.id,0);else K.worldCount('/games/'+g.id+'/',fresh).then(n=>show(g.id,n))}
+  const v=$('#visits');if(v&&tot!=null){v.querySelector('span').textContent=tot>0?t('visitsN',{n:nfmt(tot)}):t('visits0');v.hidden=false}}
 async function renderShop(){
   P=await K.profile();const L=lang(),own=new Set(P?P.stickers:[]),bal=P?P.balance|0:0;
   $('#album').textContent=t('album',{n:own.size,t:C.STICKERS.length});
