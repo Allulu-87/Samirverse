@@ -208,3 +208,13 @@ td.num{font-variant-numeric:tabular-nums;text-align:end}
 .lim-status{margin:4px 0 0;font-weight:700;color:var(--mint)}
 .set .note{margin:0;color:var(--dim);font-size:.95rem}
 select.input{font-family:inherit;font-weight:700}
+
+/* share */
+.sharebtn{display:inline-grid;place-items:center;width:48px;height:48px;border-radius:50%;border:2px solid var(--line);background:var(--card);color:var(--ink);flex:none}
+.sharebtn svg{width:22px;height:22px}
+.sharebtn:hover{border-color:var(--sky)}
+#me-share svg{width:20px;height:20px;margin-inline-end:6px;vertical-align:-4px}
+#share-url{width:100%;margin:10px 0 4px;font-size:.95rem}
+.share-row{flex-wrap:wrap}
+@media (max-width:360px){.sharebtn{width:42px;height:42px}}
+@media (max-width:400px){.logo span{display:none}}

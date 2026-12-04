@@ -27,6 +27,7 @@
     <span data-i18n="appName">Samirverse</span>
   </a>
   <div class="top-right">
+    <button class="sharebtn" id="share-btn" type="button" data-i18n-label="share" aria-label="Share"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3" fill="currentColor"/><circle cx="6" cy="12" r="3" fill="currentColor"/><circle cx="18" cy="19" r="3" fill="currentColor"/><path d="M8.6 10.7l6.8-4M8.6 13.3l6.8 4" stroke="currentColor" stroke-width="2.2"/></svg></button>
     <button class="wallet" id="wallet" aria-label="Coins"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="#ffc93c" stroke="#a36b00" stroke-width="2.5"/><circle cx="16" cy="16" r="9" fill="none" stroke="#e0a100" stroke-width="2"/><path d="M16 10l1.8 3.8 4.2.5-3.1 2.9.8 4.1-3.7-2.1-3.7 2.1.8-4.1-3.1-2.9 4.2-.5z" fill="#fff3c4"/></svg><b id="bal">0</b></button>
     <button class="player" id="player-chip" data-i18n-label="myProfile" aria-label="My profile"><span class="av" id="chip-av"></span><span id="chip-name">Player</span></button>
   </div>
@@ -104,7 +105,20 @@
     <div class="me-who"><p class="eyebrow" data-i18n="myProfile">My profile</p><h2 class="h2" id="me-name"></h2><p class="me-coins" id="me-coins"></p></div>
   </div>
   <div id="me-settings"></div>
-  <div class="row"><button class="btn sun" type="button" data-close data-i18n="done">Done</button><button class="btn ghost" type="button" id="me-switch" data-i18n="switchPlayer">Switch player</button></div>
+  <div class="row"><button class="btn sun" type="button" data-close data-i18n="done">Done</button><button class="btn ghost" type="button" id="me-switch" data-i18n="switchPlayer">Switch player</button><button class="btn ghost" type="button" id="me-share"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3" fill="currentColor"/><circle cx="6" cy="12" r="3" fill="currentColor"/><circle cx="18" cy="19" r="3" fill="currentColor"/><path d="M8.6 10.7l6.8-4M8.6 13.3l6.8 4" stroke="currentColor" stroke-width="2.2"/></svg><span data-i18n="shareTitle">Share Samirverse</span></button></div>
+</dialog>
+
+<!-- Share (for computers without a share menu) -->
+<dialog id="dlg-share" class="dlg">
+  <h2 class="h2" data-i18n="shareTitle">Share Samirverse</h2>
+  <p class="dim" data-i18n="shareText">Play Samirverse! Free, fun games made by Samir, a 7-year-old game designer.</p>
+  <input class="input" id="share-url" readonly aria-label="Link">
+  <div class="row share-row">
+    <button class="btn sun" type="button" id="share-copy" data-i18n="copyLink">Copy link</button>
+    <a class="btn ghost" id="share-wa" target="_blank" rel="noopener" data-i18n="whatsapp">WhatsApp</a>
+    <a class="btn ghost" id="share-mail" data-i18n="email">Email</a>
+    <button class="btn ghost" type="button" data-close data-i18n="close">Close</button>
+  </div>
 </dialog>
 
 <!-- New player -->

@@ -92,6 +92,13 @@ function renderMe(){const el=$('#me-settings');
   el.querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>{let v=b.dataset.val;if(v==='true')v=true;else if(v==='false')v=false;K.setSetting(b.dataset.set,v);tick();applyTexts();renderAll();renderMe();$('#me-coins').textContent='';K.profile().then(p=>{if(p){const n=p.balance|0;$('#me-coins').textContent=n===1?t('coin1'):t('coins',{n})}});if(b.dataset.set==='voice')voiceTest()});
   $('#voice-test').onclick=voiceTest}
 $('#player-chip').addEventListener('click',openMe);
+/* ---------- share: the phone's own share menu, or copy / WhatsApp / email on computers ---------- */
+async function share(){const url=C.SITE_URL,title=t('appName'),text=t('shareText');
+  if(navigator.share){try{await navigator.share({title,text,url});return}catch(e){if(e&&e.name==='AbortError')return}}
+  $('#share-url').value=url;$('#share-wa').href='https://wa.me/?text='+encodeURIComponent(text+' '+url);$('#share-mail').href='mailto:?subject='+encodeURIComponent(title)+'&body='+encodeURIComponent(text+'\n\n'+url);
+  closeDlg('#dlg-me');openDlg('#dlg-share')}
+async function copyLink(){const url=C.SITE_URL;try{await navigator.clipboard.writeText(url)}catch(e){const i=$('#share-url');i.focus();i.select();try{document.execCommand('copy')}catch(_){}}tick();const b=$('#share-copy');if(b.closest('dialog[open]')){b.textContent=t('linkCopied');setTimeout(()=>{b.textContent=t('copyLink')},1800)}else toast(t('linkCopied'))}
+$('#share-btn').addEventListener('click',share);$('#me-share').addEventListener('click',share);$('#share-copy').addEventListener('click',copyLink);
 $('#me-av').addEventListener('click',()=>{closeDlg('#dlg-me');openEdit()});
 $('#me-switch').addEventListener('click',()=>{closeDlg('#dlg-me');openWho()});
 $('#wallet').addEventListener('click',()=>document.querySelector('.shop').scrollIntoView({behavior:'smooth'}));
