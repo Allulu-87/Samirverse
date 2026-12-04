@@ -231,3 +231,23 @@ select.input{font-family:inherit;font-weight:700}
 .me-nameform .input{width:100%!important;min-width:0;flex:1 1 0;font-size:1.1rem;padding-block:8px}
 .me-nameform .btn{flex:none}
 #me-name{overflow-wrap:anywhere}
+
+/* worldwide counts */
+.world{display:flex;align-items:center;gap:6px;margin:6px 0 0;font-weight:700;font-size:.95rem;color:var(--sky)}
+.world svg,.visits svg{width:20px;height:20px;flex:none}
+.visits{flex-basis:100%;display:flex;align-items:center;justify-content:center;gap:8px;margin:4px 0 0;padding:10px 16px;border-radius:999px;background:rgba(63,180,255,.12);border:2px solid rgba(63,180,255,.35);font-weight:700;color:var(--ink);text-align:center}
+.visits[hidden],.world[hidden]{display:none}
+
+/* what's new */
+.wn-head{display:flex;gap:14px;align-items:center;margin-bottom:6px}
+.wn-burst{font-size:2.6rem;line-height:1;animation:wnp 1.6s ease-in-out infinite}
+@keyframes wnp{50%{transform:scale(1.15) rotate(8deg)}}
+.wn-head .h2{margin:0}.wn-head p{margin:2px 0 0}
+.wn-list{list-style:none;margin:10px 0 4px;padding:0;display:flex;flex-direction:column;gap:10px}
+.wn-list li{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:10px 14px;font-size:1.02rem;line-height:1.45}
+.wn-list li.hot{border-color:var(--sun);background:rgba(255,201,60,.1)}
+.wn-list .ic{font-size:1.5rem;line-height:1.2;flex:none}
+.wn-actions{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.wn-actions .btn{justify-content:center;width:100%}
+.verbtn{background:none;border:0;color:var(--dim);font:inherit;text-decoration:underline dotted;cursor:pointer;padding:6px}
+@media (prefers-reduced-motion:reduce){.wn-burst{animation:none}}

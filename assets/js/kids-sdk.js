@@ -13,7 +13,7 @@
 */
 (function(){
 'use strict';
-const VERSION='1.1.0';
+const VERSION='1.2.0';
 const me=document.currentScript;
 const GAME=me&&me.dataset.game||null;
 const ROOT=me?new URL('../../',me.src).href:location.href.replace(/[^/]*$/,'');
@@ -317,8 +317,21 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)ptLast=Dat
 setInterval(ptTick,5000);window.addEventListener('kg:settings',()=>checkLock());
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',checkLock,{once:true});else checkLock();
 
+
+/* ---------- anonymous visit counts (GoatCounter: no cookies, no personal data) ----------
+   Each page view on the live site is counted once, by page: "/" is the home page, "/games/fire-rescue/" a game.
+   The home page reads the counts back to show "Played … times worldwide". Nothing about the player is sent. */
+const GC='https://samirverse.goatcounter.com';
+function gcPath(){let p=location.pathname;const base=new URL(ROOT,location.href).pathname;if(p.startsWith(base))p='/'+p.slice(base.length);p=p.replace(/index\.html$/,'');return p||'/'}
+function liveSite(){try{return !!CAT.SITE_URL&&location.origin===new URL(CAT.SITE_URL).origin}catch(e){return false}}
+function countVisit(){if(!liveSite()||!navigator.onLine)return;try{const q='p='+encodeURIComponent(gcPath())+'&t='+encodeURIComponent(document.title)+'&r='+encodeURIComponent(document.referrer||'')+'&s='+encodeURIComponent(screen.width+','+screen.height+','+(window.devicePixelRatio||1))+'&rnd='+Math.random().toString(36).slice(2);const i=new Image();i.referrerPolicy='no-referrer-when-downgrade';i.src=GC+'/count?'+q}catch(e){}}
+async function worldCount(path,fresh=true){const key='kg-wc:'+path,cached=LS.get(key,null);if(!fresh||!navigator.onLine||!WEB)return cached;
+  try{const r=await fetch(GC+'/counter/'+(path==='TOTAL'?'TOTAL':encodeURIComponent(path))+'.json',{cache:'no-store'});
+    if(r.status===404){LS.set(key,0);return 0}if(!r.ok)return cached;const j=await r.json();const n=parseInt(String(j.count==null?'':j.count).replace(/\D/g,''),10);if(isNaN(n))return cached;LS.set(key,n);return n}catch(e){return cached}}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',countVisit,{once:true});else countVisit();
+
 window.KidsSDK={VERSION,GAME,ROOT,ready,settings:()=>Object.assign({},settings),setSetting,t,quality,
   profile,profiles,createProfile,updateProfile,switchProfile,removeProfile,
   earn,spend,balance,history,dailyStatus,claimDaily,buySticker,progressAll,exportAll,resetAll,sync,
-  storageKind:()=>DB?DB.kind:'loading',updateWaiting,applyUpdate,focusStage,isPhoneLayout,sayTest,checkUpdate,playTime,addTime,resetToday,fmtMin};
+  storageKind:()=>DB?DB.kind:'loading',updateWaiting,applyUpdate,focusStage,isPhoneLayout,sayTest,checkUpdate,playTime,addTime,resetToday,fmtMin,worldCount,gcPath};
 })();

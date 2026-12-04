@@ -43,8 +43,16 @@ async function renderGames(){
       <div class="art">${C.art.gameArt(g.id)}${pr&&pr.plays?`<span class="plays">${esc(t('lastPlayed',{n:pr.plays}))}</span>`:''}</div>
       <div class="body"><h3>${esc(g.title[L])}</h3><p>${esc(g.blurb[L])}</p>
         <div class="tags">${g.skills[L].map(s=>`<span class="tag">${esc(s)}</span>`).join('')}</div>
+        <p class="world" data-world="${g.id}" hidden>${GLOBE}<span></span></p>
         <div class="foot2"><span class="earn">${COIN}${esc(g.earn[L])}</span><span class="playbtn">${PLAY}${esc(t('play'))}</span></div></div></a>`}).join('');
 }
+/* worldwide counts from GoatCounter (anonymous); the last numbers are remembered for offline */
+const GLOBE='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="#3fb4ff"/><path d="M6 8c2 0 2 2 4 2s1 3 3 3 1 3 3 3M14 4c0 2-2 2-2 4s3 1 4 0 3 0 4 1" fill="none" stroke="#2bd17e" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="12" r="9.5" fill="none" stroke="#0b5e99" stroke-width="1.5"/></svg>';
+const nfmt=n=>Number(n).toLocaleString('en-US');
+async function renderWorld(fresh){
+  for(const g of C.GAMES){K.worldCount('/games/'+g.id+'/',fresh).then(n=>{const el=document.querySelector(`[data-world="${g.id}"]`);if(!el||n==null)return;el.querySelector('span').textContent=n===0?t('plays0'):n===1?t('plays1'):t('playsN',{n:nfmt(n)});el.hidden=false})}
+  let tot=await K.worldCount('TOTAL',fresh);if(tot==null||tot===0){const h=await K.worldCount('/',fresh);if(h!=null)tot=Math.max(tot||0,h)}
+  const v=$('#visits');if(v&&tot){v.querySelector('span').textContent=t('visitsN',{n:nfmt(tot)});v.hidden=false}}
 async function renderShop(){
   P=await K.profile();const L=lang(),own=new Set(P?P.stickers:[]),bal=P?P.balance|0:0;
   $('#album').textContent=t('album',{n:own.size,t:C.STICKERS.length});
@@ -53,7 +61,8 @@ async function renderShop(){
       `<button class="btn ${can?'sun':''}" data-buy="${s.id}" ${can?'':'disabled'}><span class="price">${COIN}${s.price}</span>${esc(t('buy'))}</button>${can?'':`<span class="need">${esc(t('need',{n:s.price-bal}))}</span>`}`}</div>`}).join('');
   $$('[data-buy]').forEach(b=>b.addEventListener('click',async()=>{b.disabled=true;if(await K.buySticker(b.dataset.buy)){yay();confetti();toast(t('bought'));bump()}await renderAll()}));
 }
-async function renderAll(){await renderTop();await renderGames();await renderShop()}
+async function renderAll(){await renderTop();await renderGames();renderWorld(false);await renderShop()}
+renderWorld(true);setInterval(()=>{if(!document.hidden)renderWorld(true)},600000);
 function bump(){const w=$('#wallet');w.classList.remove('bump');void w.offsetWidth;w.classList.add('bump')}
 
 /* ---------- daily treasure ---------- */
@@ -92,6 +101,12 @@ function renderMe(){const el=$('#me-settings');
   el.querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>{let v=b.dataset.val;if(v==='true')v=true;else if(v==='false')v=false;K.setSetting(b.dataset.set,v);tick();applyTexts();renderAll();renderMe();$('#me-coins').textContent='';K.profile().then(p=>{if(p){const n=p.balance|0;$('#me-coins').textContent=n===1?t('coin1'):t('coins',{n})}});if(b.dataset.set==='voice')voiceTest()});
   $('#voice-test').onclick=voiceTest}
 $('#player-chip').addEventListener('click',openMe);
+function openWhatsNew(){const W=C.WHATSNEW&&C.WHATSNEW[0];if(!W)return;const L=lang();
+  $('#wn-sub').textContent=t('wnSub',{v:W.v});
+  $('#wn-list').innerHTML=W.items.map((it,i)=>`<li${i===0&&W.game?' class="hot"':''}><span class="ic" aria-hidden="true">${it.i}</span><span>${esc(it[L]||it.en)}</span></li>`).join('');
+  const g=W.game&&C.GAMES.find(x=>x.id===W.game),pl=$('#wn-play');if(g){pl.hidden=false;pl.href=g.path;pl.innerHTML=PLAY.replace('#fff','currentColor')+esc(t('wnPlay',{game:g.title[L]}))}else pl.hidden=true;
+  openDlg('#dlg-wn');tick()}
+$('#ver').addEventListener('click',openWhatsNew);
 /* ---------- share: the phone's own share menu, or copy / WhatsApp / email on computers ---------- */
 async function share(){const url=C.SITE_URL,title=t('appName'),text=t('shareText');
   if(navigator.share){try{await navigator.share({title,text,url});return}catch(e){if(e&&e.name==='AbortError')return}}
@@ -176,4 +191,7 @@ await K.ready;
 P=await K.profile();
 await renderAll();
 if(!P){openNew(true)}
+/* What's new: once per version for returning players (brand-new players just start playing) */
+{const seen=(()=>{try{return localStorage.getItem('kg-seen-version')}catch(e){return null}})();const mark=()=>{try{localStorage.setItem('kg-seen-version',K.VERSION)}catch(e){}};
+  if(!P)mark();else if(seen!==K.VERSION&&C.WHATSNEW&&C.WHATSNEW.length){mark();setTimeout(()=>{if(!document.querySelector('dialog[open]'))openWhatsNew()},700)}else mark()}
 })();
