@@ -1,0 +1,76 @@
+/* City Driver on phones and small tablets: the 3D window fills the screen under the Samirverse bar,
+   the start screen scrolls inside it, and the driving buttons sit on the picture. */
+@media (max-width:900px),(max-height:560px){
+  .wrap{padding-left:0!important;padding-right:0!important;padding-top:0!important;gap:14px!important}
+  .stage{border-radius:0;border:0;box-shadow:none;height:calc(100svh - var(--kgbar,62px));min-height:220px}
+  .stage canvas{aspect-ratio:auto!important;width:100%;height:100%!important;max-height:none!important}
+  .below{padding:0 16px}
+  .hud{top:6px;left:6px;right:6px;gap:5px}
+  .mission{font-size:.88rem;padding:4px 10px;border-radius:12px}
+  .chip{font-size:.92rem;padding:3px 10px 3px 4px}
+  .chip svg{width:20px;height:20px}
+  .chip small{display:none}
+  .camb{top:auto;bottom:auto;top:46%;right:8px;width:42px;height:42px}
+  .controls{padding:10px max(10px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(10px,env(safe-area-inset-left,0px))}
+  .ctl{width:66px;height:66px;font-size:.95rem}
+  .ctl.gas{height:96px}
+  .ctl.horn,.ctl.door{width:56px;height:56px;font-size:.85rem}
+  .toast{top:30%;font-size:1.05rem}
+  /* start screen: scroll inside the game window instead of being cut off */
+  .start{overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;align-items:flex-start;justify-content:center;padding:10px}
+  .start .box{gap:8px;padding:14px 12px 16px;margin:auto 0;border-radius:20px}
+  .start h2{font-size:1.35rem}
+  .start p{font-size:.92rem}
+  .carb{padding:7px 4px;font-size:.92rem}
+  .carb small{font-size:.7rem}
+  .swatches{gap:8px}
+  .sw{width:40px;height:40px;border-width:3px}
+  .go{padding:12px 30px;font-size:1.25rem;width:100%;position:sticky;bottom:0;z-index:2;box-shadow:0 -10px 20px rgba(32,36,44,.95),inset 0 -4px 0 rgba(0,0,0,.25)}
+}
+@media (max-height:560px) and (orientation:landscape){
+  .start .box{max-width:720px}
+  .start .box>p:first-of-type,.start .box>p:last-child{display:none}
+  .cars{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+  .hud{flex-wrap:nowrap}
+  .mission{flex:1 1 auto;order:0}
+  .ctl{width:58px;height:58px}
+  .ctl.gas{height:80px}
+}
+
+/* mini map: smaller on phones */
+@media (max-width:900px),(max-height:560px){.stage canvas.minimap{width:108px!important;height:108px!important;right:8px}}
+@media (max-height:560px) and (orientation:landscape){.stage canvas.minimap{width:92px!important;height:92px!important}}
+/* while playing on a phone the game window is pinned to the screen, so every button (GO too) is always fully visible */
+@media (max-width:900px),(max-height:560px){
+  body.kg-playing{overflow:hidden;overscroll-behavior:none}
+  body.kg-playing .stage{position:fixed;left:0;right:0;top:var(--kgbar,62px);bottom:auto;height:calc(var(--vvh,100svh) - var(--kgbar,62px))!important;min-height:0;z-index:50}
+  body.kg-playing .below,body.kg-playing .top{visibility:hidden}
+}
+
+/* landscape phones: mini map on the left, camera button top right, so neither covers a button */
+@media (max-height:560px) and (orientation:landscape){.stage canvas.minimap{left:8px;right:auto}.camb{left:auto!important;right:8px;top:64px!important}}
+
+/* phones held upright: BEEP and OUT sit on top of each other so the whole row fits and GO is never cut off */
+@media (max-width:520px){
+  .controls{gap:6px;padding-left:max(8px,env(safe-area-inset-left,0px));padding-right:max(8px,env(safe-area-inset-right,0px))}
+  .controls .pad{gap:8px}
+  .controls .pad:nth-child(2){flex-direction:column;align-items:center}
+  .ctl{width:62px;height:62px}
+  .ctl.gas{height:88px}
+  .ctl.horn,.ctl.door{width:52px;height:52px;font-size:.8rem}
+}
+
+/* very small phones (320-360px wide): slightly smaller buttons so the whole row fits; camera button on the left, away from the mini map */
+@media (max-width:520px){.camb{right:auto!important;left:8px}}
+@media (max-width:360px){
+  .controls{gap:5px}
+  .controls .pad{gap:6px}
+  .ctl{width:52px!important;height:52px!important;font-size:.8rem}
+  .ctl.gas{height:74px!important}
+  .ctl.horn,.ctl.door,.ctl.siren{width:46px!important;height:46px!important;font-size:.66rem}
+  .ctl.water{width:110px!important;height:52px!important}
+  .stage canvas.minimap{width:92px!important;height:92px!important}
+}
+
+/* the mission line always keeps room for two lines on phones, so the bar (and the mini map under it) never jumps */
+@media (max-width:640px){.mission{min-height:calc(2.6em + 10px)}.mission .dist{min-width:4.2em;text-align:end}}

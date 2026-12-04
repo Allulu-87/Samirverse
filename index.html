@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Samirverse</title>
+<meta name="description" content="Fun learning games for kids: space, planes, driving and planets. Works offline.">
+<meta name="theme-color" content="#0f0b2e">
+<link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/icons/icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Samirverse">
+<link rel="stylesheet" href="assets/css/fonts.css">
+<link rel="stylesheet" href="assets/css/home.css">
+<script src="assets/js/catalog.js"></script>
+<script src="assets/js/kids-sdk.js"></script>
+</head>
+<body>
+<div class="sky" aria-hidden="true"></div>
+
+<header class="top">
+  <a class="logo" href="./" aria-label="Samirverse home">
+    <svg viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="lg" cx=".35" cy=".35"><stop offset="0" stop-color="#ffe08a"/><stop offset=".6" stop-color="#ff9f1c"/><stop offset="1" stop-color="#e0531a"/></radialGradient></defs><ellipse cx="32" cy="34" rx="30" ry="9" fill="none" stroke="#58c4ff" stroke-width="4" transform="rotate(-18 32 34)"/><circle cx="32" cy="32" r="18" fill="url(#lg)"/><path d="M4 44q28-2 56-22" stroke="#58c4ff" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="52" cy="10" r="3" fill="#fff"/><circle cx="10" cy="14" r="2" fill="#fff"/></svg>
+    <span data-i18n="appName">Samirverse</span>
+  </a>
+  <div class="top-right">
+    <button class="wallet" id="wallet" aria-label="Coins"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="#ffc93c" stroke="#a36b00" stroke-width="2.5"/><circle cx="16" cy="16" r="9" fill="none" stroke="#e0a100" stroke-width="2"/><path d="M16 10l1.8 3.8 4.2.5-3.1 2.9.8 4.1-3.7-2.1-3.7 2.1.8-4.1-3.1-2.9 4.2-.5z" fill="#fff3c4"/></svg><b id="bal">0</b></button>
+    <button class="player" id="player-chip" data-i18n-label="myProfile" aria-label="My profile"><span class="av" id="chip-av"></span><span id="chip-name">Player</span></button>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hello" aria-labelledby="hello-title">
+    <div class="me">
+      <button type="button" class="big-av-btn" id="big-av-btn" data-i18n-label="changeLook" aria-label="Change my look"><span class="big-av" id="big-av"></span><span class="av-edit" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M4 17.5V20h2.5L17 9.5 14.5 7zM19.7 6.8a1 1 0 000-1.4l-1.1-1.1a1 1 0 00-1.4 0l-1.2 1.2 2.5 2.5z" fill="#2b2250"/></svg></span></button>
+      <div class="me-text">
+        <p class="eyebrow" data-i18n="tagline">Play, learn and collect coins!</p>
+        <h1 id="hello-title">Hi!</h1>
+        <p class="sub" id="hello-sub"></p>
+      </div>
+    </div>
+    <div class="chest-card" id="chest-card">
+      <svg class="chest" id="chest" viewBox="0 0 120 100" aria-hidden="true"><g id="lid"><path d="M14 40c0-20 16-30 46-30s46 10 46 30z" fill="#b5651d" stroke="#5a2d0c" stroke-width="4"/><path d="M14 40h92" stroke="#ffc93c" stroke-width="6"/><rect x="54" y="30" width="12" height="14" rx="3" fill="#ffc93c" stroke="#5a2d0c" stroke-width="3"/></g><rect x="14" y="40" width="92" height="48" rx="6" fill="#c97a2b" stroke="#5a2d0c" stroke-width="4"/><path d="M14 58h92" stroke="#5a2d0c" stroke-width="3" opacity=".5"/><rect x="50" y="44" width="20" height="18" rx="4" fill="#ffc93c" stroke="#5a2d0c" stroke-width="3"/><circle cx="60" cy="53" r="3" fill="#5a2d0c"/><path d="M28 40v48M92 40v48" stroke="#ffc93c" stroke-width="6"/></svg>
+      <div class="chest-text">
+        <button class="btn sun" id="daily-btn" data-i18n="dailyOpen">Open today's treasure</button>
+        <p class="streak" id="streak"></p>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="games-title">
+    <h2 id="games-title" class="h2" data-i18n="pick">Pick a game</h2>
+    <p class="lang-note" id="lang-note" hidden data-i18n="gamesEnglish">The games are in English for now.</p>
+    <div class="games" id="games"></div>
+  </section>
+
+  <section aria-labelledby="shop-title" class="shop">
+    <div class="shop-head">
+      <div><h2 id="shop-title" class="h2" data-i18n="shop">Sticker shop</h2><p class="dim" data-i18n="shopIntro">Spend your coins on stickers for your album.</p></div>
+      <p class="album" id="album"></p>
+    </div>
+    <div class="stickers" id="stickers"></div>
+  </section>
+
+  <section class="made" aria-labelledby="made-title">
+    <svg class="made-pic" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="58" fill="#1e88e5"/><path d="M22 120c4-24 18-36 38-36s34 12 38 36z" fill="#fff" opacity=".9"/><circle cx="60" cy="58" r="28" fill="#e0ac80"/><path d="M32 54c0-24 56-24 56 0-10-8-46-8-56 0z" fill="#2b1b10"/><path d="M30 50c2-22 58-24 60-2v3H30z" fill="#ffc93c"/><path d="M60 48h36c0 6-10 8-36 6z" fill="#f4a400"/><circle cx="50" cy="62" r="3.6" fill="#222"/><circle cx="70" cy="62" r="3.6" fill="#222"/><path d="M50 73q10 8 20 0" fill="none" stroke="#7a3b1e" stroke-width="3.5" stroke-linecap="round"/></svg>
+    <div class="made-text">
+      <p class="eyebrow" data-i18n="madeEyebrow">Made by a kid, for kids</p>
+      <h2 class="h2" id="made-title" data-i18n="madeTitle">Samir made these games</h2>
+      <p data-i18n="madeText">Samir is 7.</p>
+      <a class="btn sun" href="about.html" data-i18n="madeBtn">Read Samir's story</a>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <span class="chip-off" id="offline-chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z" fill="#39d27a"/><path d="M8 12l3 3 5-6" stroke="#06331a" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="offline-text">Getting ready for offline play...</span></span>
+    <button class="btn ghost" id="install-btn" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M5 20h14" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="install">Install the app</span></button>
+    <button class="btn ghost" id="parents-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2" fill="currentColor"/><path d="M8 10V7a4 4 0 018 0v3" stroke="currentColor" stroke-width="2.4" fill="none"/></svg><span data-i18n="parents">For parents</span></button>
+    <a class="btn ghost" href="about.html" data-i18n="about">About Samir</a>
+    <button class="btn ghost" id="check-upd" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 11-2.3-5.7M20 4v5h-5" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="checkUpd">Check for updates</span></button>
+    <span class="ver" id="ver"></span>
+    <p class="copyright">© <span id="yr">2026</span> <span data-i18n="byline">Samirverse by Samir.</span> <span data-i18n="rights">All rights reserved.</span></p>
+  </footer>
+</main>
+
+<div class="update" id="update" hidden><span data-i18n="updateReady">A new version is ready.</span><button class="btn sun" id="update-btn" data-i18n="update">Update</button></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<canvas class="confetti" id="confetti" aria-hidden="true"></canvas>
+
+<!-- Who's playing -->
+<dialog id="dlg-who" class="dlg">
+  <h2 class="h2" data-i18n="who">Who's playing?</h2>
+  <div class="who-list" id="who-list"></div>
+  <div class="row"><button class="btn sun" id="who-add" data-i18n="addPlayer">Add a player</button><button class="btn ghost" data-close data-i18n="close">Close</button></div>
+</dialog>
+
+<!-- My profile (tap your picture): the kid's own settings -->
+<dialog id="dlg-me" class="dlg prof">
+  <div class="me-head">
+    <button type="button" class="me-av" id="me-av" data-i18n-label="changeLook" aria-label="Change my look"><span id="me-av-img"></span><span class="av-edit" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M4 17.5V20h2.5L17 9.5 14.5 7zM19.7 6.8a1 1 0 000-1.4l-1.1-1.1a1 1 0 00-1.4 0l-1.2 1.2 2.5 2.5z" fill="#2b2250"/></svg></span></button>
+    <div class="me-who"><p class="eyebrow" data-i18n="myProfile">My profile</p><h2 class="h2" id="me-name"></h2><p class="me-coins" id="me-coins"></p></div>
+  </div>
+  <div id="me-settings"></div>
+  <div class="row"><button class="btn sun" type="button" data-close data-i18n="done">Done</button><button class="btn ghost" type="button" id="me-switch" data-i18n="switchPlayer">Switch player</button></div>
+</dialog>
+
+<!-- New player -->
+<dialog id="dlg-new" class="dlg">
+  <form method="dialog" id="new-form">
+    <h2 class="h2" id="new-title" data-i18n="welcome">Welcome to Samirverse!</h2>
+    <div id="new-lang"><p class="lbl" data-i18n="language">Language</p><div class="seg" id="new-lang-seg" role="radiogroup"></div></div>
+    <label class="lbl" for="new-name" id="new-name-lbl" data-i18n="yourName">What's your name?</label>
+    <input id="new-name" class="input" maxlength="20" autocomplete="off" required>
+    <p class="lbl" data-i18n="pickLook">Pick your look</p>
+    <div class="av-grid" id="av-grid" role="radiogroup"></div>
+    <div class="row"><button class="btn sun big" type="submit" id="new-submit" data-i18n="start">Let's play!</button><button class="btn ghost" type="button" id="new-cancel" data-i18n="cancel">Cancel</button></div>
+  </form>
+</dialog>
+
+<!-- Parents -->
+<dialog id="dlg-parents" class="dlg wide">
+  <div id="gate">
+    <h2 class="h2" data-i18n="gateTitle">Grown-ups only</h2>
+    <form id="gate-form" class="gate">
+      <label class="lbl" for="gate-in" id="gate-q"></label>
+      <input id="gate-in" class="input" inputmode="numeric" autocomplete="off">
+      <p class="err" id="gate-err" hidden data-i18n="gateWrong">Not quite.</p>
+      <div class="row"><button class="btn sun" type="submit" data-i18n="enter">Enter</button><button class="btn ghost" type="button" data-close data-i18n="close">Close</button></div>
+    </form>
+  </div>
+  <div id="panel" hidden>
+    <div class="tabs" role="tablist">
+      <button role="tab" aria-selected="true" data-tab="players" data-i18n="pPlayers">Players</button>
+      <button role="tab" aria-selected="false" data-tab="settings" data-i18n="pSettings">Settings</button>
+      <button role="tab" aria-selected="false" data-tab="activity" data-i18n="pActivity">Activity</button>
+      <button role="tab" aria-selected="false" data-tab="data" data-i18n="pData">Data</button>
+    </div>
+    <div class="tabpanel" id="tab-players"></div>
+    <div class="tabpanel" id="tab-settings" hidden></div>
+    <div class="tabpanel" id="tab-activity" hidden></div>
+    <div class="tabpanel" id="tab-data" hidden></div>
+    <div class="row end"><button class="btn ghost" data-close data-i18n="close">Close</button></div>
+  </div>
+</dialog>
+
+<!-- iPhone / iPad install help -->
+<dialog id="dlg-ios" class="dlg">
+  <h2 class="h2" data-i18n="install">Install the app</h2>
+  <p class="ios-steps"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4M6 11H5v10h14V11h-1" stroke="#58c4ff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="installIos">Tap Share, then Add to Home Screen.</span></p>
+  <div class="row"><button class="btn sun" data-close data-i18n="close">Close</button></div>
+</dialog>
+
+<script src="assets/js/home.js"></script>
+</body>
+</html>

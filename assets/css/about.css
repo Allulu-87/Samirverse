@@ -1,0 +1,60 @@
+/* About Samir page: same night playroom as the home page; a big portrait hero, then his story told in cards and a timeline. */
+.about{gap:36px}
+.top .btn{min-height:44px;padding:8px 18px}
+.top .btn svg{width:18px;height:18px}
+:root[dir="rtl"] .top .btn svg{transform:scaleX(-1)}
+
+.a-hero{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:28px;align-items:center;background:linear-gradient(135deg,#2d2577,#3b2a8f 60%,#4b2a8f);border:2px solid var(--line);border-radius:32px;padding:clamp(18px,4vw,36px)}
+@media (max-width:760px){.a-hero{grid-template-columns:minmax(0,1fr);text-align:center}.a-hero .facts{justify-content:center}}
+.a-pic{max-width:380px;width:100%;margin:0 auto;aspect-ratio:1;filter:drop-shadow(0 18px 30px rgba(0,0,0,.4))}
+.a-pic svg{width:100%;height:100%;display:block}
+.a-hero-text{display:flex;flex-direction:column;gap:12px;min-width:0}
+.a-hero h1{margin:0;font-family:var(--display);font-weight:400;font-size:clamp(2.6rem,8vw,4.4rem);line-height:1;color:var(--sun);text-shadow:0 4px 0 #a36b00}
+.facts{display:flex;flex-wrap:wrap;gap:8px}
+.fact-chip{display:inline-flex;align-items:baseline;gap:6px;padding:6px 14px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);font-weight:700}
+.fact-chip b{font-family:var(--display);font-weight:400;font-size:1.4rem;color:var(--sky)}
+.lead{margin:0;font-size:1.2rem;line-height:1.6;max-width:44ch}
+@media (max-width:760px){.lead{margin:0 auto}}
+
+.a-why{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;background:var(--card);border:2px solid var(--line);border-radius:28px;padding:clamp(18px,4vw,32px)}
+.a-why p{margin:0 0 12px;font-size:1.1rem;max-width:66ch}
+.quote{font-family:var(--display);font-size:7rem;line-height:.8;color:var(--pink)}
+@media (max-width:560px){.a-why{grid-template-columns:minmax(0,1fr)}.quote{display:none}}
+.big-line{font-family:var(--display);font-size:clamp(1.3rem,3.6vw,1.8rem)!important;line-height:1.2;color:var(--sun);margin-top:8px!important}
+
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;counter-reset:s}
+@media (max-width:900px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:520px){.steps{grid-template-columns:minmax(0,1fr)}}
+.steps li{background:var(--card);border:2px solid var(--line);border-radius:24px;padding:18px;display:flex;flex-direction:column;gap:6px}
+.steps .n{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--sun);color:#3a2700;font-family:var(--display);font-size:1.4rem}
+.steps li:nth-child(2) .n{background:var(--sky);color:#06243d}
+.steps li:nth-child(3) .n{background:var(--mint);color:#06331a}
+.steps li:nth-child(4) .n{background:var(--pink);color:#fff}
+.steps b{font-family:var(--display);font-weight:400;font-size:1.35rem}
+.steps p{margin:0;color:var(--dim)}
+
+.timeline{list-style:none;margin:16px 0 0;padding:0;position:relative;display:flex;flex-direction:column;gap:14px}
+.timeline::before{content:"";position:absolute;inset-block:8px;inset-inline-start:127px;width:4px;border-radius:4px;background:linear-gradient(var(--sun),var(--pink),var(--sky))}
+.timeline li{display:grid;grid-template-columns:110px minmax(0,1fr);gap:40px;align-items:start;position:relative}
+.timeline li::before{content:"";position:absolute;inset-inline-start:120px;top:10px;width:18px;height:18px;border-radius:50%;background:var(--night);border:4px solid var(--sun)}
+.timeline time{font-weight:700;color:var(--dim);font-size:.9rem;padding-top:6px;text-align:end;white-space:nowrap}
+.timeline li>div{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:12px 16px}
+.timeline b{font-family:var(--display);font-weight:400;font-size:1.25rem;color:var(--sun)}
+.timeline p{margin:4px 0 0}
+@media (max-width:560px){.timeline::before{inset-inline-start:9px}.timeline li{grid-template-columns:minmax(0,1fr);padding-inline-start:30px}.timeline li::before{inset-inline-start:2px}.timeline time{display:none}}
+
+.a-dad{display:grid;grid-template-columns:220px minmax(0,1fr);gap:24px;align-items:center;background:linear-gradient(160deg,#3a2468,#5a2b5e);border:2px solid #7a4a8a;border-radius:28px;padding:clamp(18px,4vw,32px)}
+.a-dad p{margin:0 0 10px;font-size:1.1rem;max-width:62ch}
+.dad-pic{width:100%;max-width:220px}
+.kid-note{font-weight:700;color:#ffd7a0}
+@media (max-width:640px){.a-dad{grid-template-columns:minmax(0,1fr);text-align:center}.dad-pic{margin:0 auto;max-width:180px}}
+
+.credits{background:var(--night-2);border:2px solid var(--line);border-radius:28px;padding:clamp(18px,4vw,32px);display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.credits dl{margin:0;display:grid;gap:8px;width:100%}
+.credits dl div{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:12px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.08)}
+@media (max-width:560px){.credits dl div{grid-template-columns:minmax(0,1fr);gap:2px}}
+.credits dt{font-weight:700;color:var(--dim)}
+.credits dd{margin:0}
+.copy{margin:6px 0 0;font-weight:700}
+.small{font-size:.92rem}
+

@@ -1,0 +1,26 @@
+/* Planet Smasher on phones: the planet fills most of the screen, the weapons are one row you can swipe. */
+@media (max-width:900px),(max-height:560px){
+  .wrap{padding-left:0!important;padding-right:0!important;padding-top:0!important;gap:10px!important}
+  .stage{border-radius:0;border:0;box-shadow:none;height:calc(100svh - var(--kgbar,62px) - 96px);min-height:200px}
+  .stage canvas{aspect-ratio:auto!important;width:100%;height:100%!important;max-height:none!important}
+  .hud{top:6px;left:6px;right:6px}
+  .pill{padding:4px 10px}
+  .pill b{font-size:1rem}
+  .counts{gap:6px}
+  .tip{bottom:10px;font-size:.92rem}
+  .again{bottom:14px;font-size:1.1rem;padding:12px 24px}
+  .rack{display:flex!important;overflow-x:auto;gap:8px;padding:0 12px 4px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .rack::-webkit-scrollbar{display:none}
+  .wb{flex:0 0 86px;padding:6px 4px;border-radius:16px;scroll-snap-align:start;min-height:84px}
+  .wb svg{width:36px;height:36px}
+  .wb b{font-size:.78rem}
+  .wb small{display:none}
+  .row2{padding:0 12px}
+}
+@media (max-height:560px) and (orientation:landscape){
+  /* sideways phone: planet on the left, weapons as a column on the right */
+  .stage{height:calc(100svh - var(--kgbar,62px));width:calc(100% - 96px);min-height:0}
+  .rack{position:fixed;z-index:30;top:var(--kgbar,62px);bottom:0;right:0;width:96px;flex-direction:column;overflow-y:auto;overflow-x:hidden;
+    padding:8px 6px calc(8px + env(safe-area-inset-bottom,0px));padding-right:max(6px,env(safe-area-inset-right,0px));background:rgba(5,6,15,.92);scroll-snap-type:y mandatory}
+  .wb{flex:0 0 auto;min-height:70px}
+}

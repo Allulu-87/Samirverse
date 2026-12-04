@@ -1,0 +1,33 @@
+/* Sky Pilot on phones: the sky fills the screen, and the one button you need right now
+   (Start, Landing gear, Fly again) floats on the picture. Options stay below. */
+.fabs{display:none}
+@media (max-width:900px),(max-height:560px){
+  .wrap{padding-left:0!important;padding-right:0!important;padding-top:0!important;gap:14px!important}
+  .stage{border-radius:0;border:0;box-shadow:none;height:calc(100svh - var(--kgbar,62px));min-height:220px}
+  .stage canvas{aspect-ratio:auto!important;width:100%;height:100%!important;max-height:none!important}
+  .panel{margin:0 12px;padding:16px}
+  .hud{top:6px;left:6px;right:6px;gap:5px}
+  .inst{padding:3px 8px}
+  .inst small{font-size:.62rem}
+  .inst b{font-size:.98rem}
+  .route{padding:4px 10px;font-size:.85rem}
+  .hearts svg{width:16px;height:16px}
+  .pa{top:auto;bottom:calc(84px + env(safe-area-inset-bottom,0px));width:calc(100% - 20px);padding:8px 12px}
+  .pa span{font-size:.98rem}
+  .tip{top:118px;bottom:auto;font-size:.98rem;padding:6px 14px}
+  #fab-main{margin-inline-start:auto}
+  .fabs{display:flex;position:absolute;left:0;right:0;bottom:0;z-index:6;justify-content:space-between;align-items:flex-end;gap:10px;
+    padding:10px max(12px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));pointer-events:none}
+  .fab{pointer-events:auto;border:none;border-radius:999px;min-height:56px;padding:12px 22px;font-family:var(--display);font-size:1.1rem;color:#2a1a00;background:var(--amber);box-shadow:0 6px 18px rgba(0,0,0,.35),inset 0 -4px 0 rgba(0,0,0,.2);touch-action:manipulation}
+  .fab.gear{background:#2b5a2f;color:#d9ffe6;border:3px solid var(--green)}
+  .fab.gear.up{background:#5a2b2b;color:#ffe1e1;border-color:var(--red)}
+  .fab.small{font-family:var(--body);font-weight:700;font-size:.95rem;background:rgba(8,18,32,.86);color:var(--ink);border:2px solid #2d5277;min-height:48px;padding:8px 16px}
+  .pa{max-width:none}
+}
+@media (max-height:560px) and (orientation:landscape){
+  .hud{flex-wrap:nowrap}
+  .route{flex:1 1 auto;order:0}
+  .pa{bottom:calc(74px + env(safe-area-inset-bottom,0px))}
+  .tip{top:62px}
+  .fab{min-height:48px;padding:8px 18px;font-size:1rem}
+}

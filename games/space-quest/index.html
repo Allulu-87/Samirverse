@@ -1,0 +1,908 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Samir's Space Quest · Samirverse</title>
+<meta name="theme-color" content="#0f0b2e">
+<link rel="icon" href="../../assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../assets/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="../../assets/css/fonts.css">
+<script src="../../assets/js/catalog.js"></script>
+<script src="../../assets/js/kids-sdk.js" data-game="space-quest" data-scope="sq-stars"></script>
+</head>
+<body style="margin:0">
+<style>
+/* Layout: a mission console. Level tabs on top, a big animated "window into space" on the left, a fact card on the right; stacks on phones. Single deliberate night-sky look. */
+:root{
+  --space:#0A0F2C;
+  --space-2:#121a46;
+  --panel:#161D4A;
+  --panel-2:#212a66;
+  --line:#2f3a85;
+  --ink:#F3F0FF;
+  --ink-dim:#B9B6E0;
+  --sun:#FFC93C;
+  --lava:#FF5A1F;
+  --sea:#3FA7F5;
+  --moon:#DADDEB;
+  --ok:#5BE38A;
+  --no:#FF8597;
+  --display:'Lilita One','Arial Rounded MT Bold','Trebuchet MS',system-ui,sans-serif;
+  --body:'Andika','Trebuchet MS',Verdana,system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{background:var(--space);color:var(--ink)}
+body{
+  font-family:var(--body);font-size:18px;line-height:1.5;
+  background:radial-gradient(1200px 600px at 15% -10%,#2a1e5c 0%,transparent 60%),radial-gradient(900px 500px at 110% 10%,#13306a 0%,transparent 55%),var(--space);
+  min-height:100%;
+}
+.wrap{max-width:1180px;margin:0 auto;padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:18px}
+button{font-family:var(--body);font-size:1rem;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+
+/* header */
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{display:flex;flex-direction:column;gap:2px;min-width:0}
+.brand h1{font-family:var(--display);font-weight:400;font-size:clamp(2rem,6vw,3.3rem);line-height:1;margin:0;letter-spacing:.5px;color:var(--sun);text-shadow:0 3px 0 #b5520f,0 0 30px rgba(255,180,60,.35);text-wrap:balance}
+.brand p{margin:0;color:var(--ink-dim);font-size:1rem}
+.hud{display:flex;gap:10px;align-items:center}
+.starpill{display:flex;align-items:center;gap:8px;background:var(--panel);border:2px solid var(--line);border-radius:999px;padding:6px 16px 6px 8px;font-family:var(--display);font-size:1.35rem;font-variant-numeric:tabular-nums}
+.starpill svg{width:32px;height:32px}
+.starpill.pop{animation:pop .5s ease}
+@keyframes pop{40%{transform:scale(1.18)}}
+.iconbtn{width:46px;height:46px;border-radius:50%;background:var(--panel);border:2px solid var(--line);display:grid;place-items:center}
+.iconbtn svg{width:24px;height:24px}
+
+/* level tabs */
+.levels{display:flex;flex-wrap:wrap;gap:10px}
+.lvbtn{display:flex;align-items:center;gap:10px;text-align:left;background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:10px 12px;min-width:0;transition:transform .15s,border-color .15s,background .15s;flex:1 1 160px}
+.lvbtn:hover{transform:translateY(-2px)}
+.lvbtn .num{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-family:var(--display);font-size:1.3rem;background:var(--panel-2);color:var(--ink)}
+.lvbtn .lbl{display:flex;flex-direction:column;min-width:0;line-height:1.15}
+.lvbtn .lbl b{font-family:var(--display);font-weight:400;font-size:1.15rem;letter-spacing:.3px}
+.lvbtn .lbl small{color:var(--ink-dim);font-size:.85rem}
+.lvbtn[aria-selected="true"]{background:var(--panel-2);border-color:var(--sun)}
+.lvbtn[aria-selected="true"] .num{background:var(--sun);color:#3a2300}
+.lvbtn.done .num{background:var(--ok);color:#06331a}
+@media (max-width:520px){.lvbtn{flex-basis:150px}}
+
+/* level body */
+.level{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:860px){.level{grid-template-columns:minmax(0,1fr)}}
+.stage{position:relative;background:#050820;border:2px solid var(--line);border-radius:24px;overflow:hidden}
+.stage canvas{display:block;width:100%;touch-action:none;cursor:pointer}
+.c1{aspect-ratio:4/3}
+.c2{aspect-ratio:1/1.02}
+.c3{aspect-ratio:4/3}
+.c5{aspect-ratio:16/11}
+.c6{aspect-ratio:16/10}
+@media (max-width:520px){.c6{aspect-ratio:4/5}}
+.meter{height:20px;border-radius:999px;background:var(--space-2);border:2px solid var(--line);overflow:hidden}
+.meter span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ok),var(--sun));border-radius:999px}
+.btn.big{font-size:1.3rem;padding:16px 28px}
+.hint{position:absolute;left:12px;bottom:12px;margin:0;background:rgba(10,15,44,.78);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:.95rem;color:var(--ink);pointer-events:none;max-width:calc(100% - 24px)}
+
+.card{background:var(--panel);border:2px solid var(--line);border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.eyebrow{margin:0;text-transform:uppercase;letter-spacing:.12em;font-size:.8rem;font-weight:700;color:var(--sun)}
+.card h2{font-family:var(--display);font-weight:400;font-size:clamp(1.7rem,3.5vw,2.2rem);line-height:1.05;margin:0;text-wrap:balance}
+.card .fact{margin:0;font-size:1.2rem;line-height:1.55;max-width:34ch;min-height:5.5em}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.btn{display:inline-flex;align-items:center;gap:8px;border:none;border-radius:999px;padding:12px 20px;font-weight:700;font-size:1.05rem;background:var(--panel-2);color:var(--ink);box-shadow:inset 0 -3px 0 rgba(0,0,0,.25);transition:transform .1s}
+.btn:active{transform:translateY(2px)}
+.btn svg{width:20px;height:20px;flex:none}
+.btn.primary{background:var(--sun);color:#3a2300}
+.btn.lava{background:var(--lava);color:#fff}
+.btn[disabled]{opacity:.45;cursor:default}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:5px 12px 5px 6px;border-radius:999px;background:var(--space-2);border:1.5px dashed var(--line);color:var(--ink-dim);font-size:.95rem}
+.chip i{width:22px;height:22px;border-radius:50%;background:var(--panel-2);display:grid;place-items:center;font-style:normal;font-size:.8rem}
+.chip.got{border-style:solid;border-color:var(--sun);color:var(--ink)}
+.chip.got i{background:var(--sun);color:#3a2300}
+.subtle{margin:0;color:var(--ink-dim);font-size:.95rem}
+
+/* gauges on the earth stage */
+.gauges{position:absolute;top:12px;left:12px;right:12px;display:flex;gap:8px;flex-wrap:wrap;pointer-events:none}
+.gauge{background:rgba(10,15,44,.82);border:1px solid var(--line);border-radius:14px;padding:6px 12px;display:flex;flex-direction:column;line-height:1.1}
+.gauge small{color:var(--ink-dim);font-size:.75rem;text-transform:uppercase;letter-spacing:.08em}
+.gauge b{font-family:var(--display);font-weight:400;font-size:1.35rem;font-variant-numeric:tabular-nums}
+.thermo{flex:1 1 140px;min-width:120px}
+.thermo .bar{height:10px;border-radius:999px;background:#26306e;overflow:hidden;margin-top:6px}
+.thermo .bar span{display:block;height:100%;width:0;background:linear-gradient(90deg,#4fb3ff,#ffd23f 40%,#ff5a1f 75%,#fff2b0);border-radius:999px;transition:width .2s}
+
+/* moon level */
+.moonviews{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:0}
+.moonviews .side{border-left:2px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px;gap:4px;background:#070b26}
+.moonviews .side canvas{width:100%;aspect-ratio:1;cursor:default}
+.moonviews .side p{margin:0;text-align:center;font-size:.85rem;color:var(--ink-dim);text-transform:uppercase;letter-spacing:.08em}
+@media (max-width:520px){.moonviews{grid-template-columns:minmax(0,1fr)}.moonviews .side{border-left:0;border-top:2px solid var(--line);flex-direction:row}.moonviews .side canvas{width:45%}}
+
+/* quiz */
+.quiz{grid-template-columns:minmax(0,1fr)}
+.qcard{background:var(--panel);border:2px solid var(--line);border-radius:24px;padding:clamp(18px,4vw,36px);display:flex;flex-direction:column;gap:18px;max-width:820px;width:100%;margin:0 auto}
+.qtop{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.dots{display:flex;gap:6px}
+.dots span{width:14px;height:14px;border-radius:50%;background:var(--panel-2);border:2px solid var(--line)}
+.dots span.now{border-color:var(--sun)}
+.dots span.right{background:var(--ok);border-color:var(--ok)}
+.dots span.wrong{background:var(--no);border-color:var(--no)}
+.qcard h2{font-family:var(--display);font-weight:400;font-size:clamp(1.6rem,4vw,2.4rem);line-height:1.1;margin:0;text-wrap:balance}
+.answers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media (max-width:640px){.answers{grid-template-columns:minmax(0,1fr)}}
+.ans{background:var(--space-2);border:3px solid var(--line);border-radius:20px;padding:18px 14px;font-size:1.15rem;font-weight:700;text-align:center;min-height:84px;transition:transform .12s,border-color .12s}
+.ans:hover{transform:translateY(-3px);border-color:var(--sea)}
+.ans.right{border-color:var(--ok);background:#123b2a}
+.ans.wrong{border-color:var(--no);background:#3d1626;animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.feedback{margin:0;min-height:1.6em;font-size:1.15rem;font-weight:700}
+.cert{text-align:center;align-items:center}
+.cert .medal{width:150px;height:150px}
+.cert h2{color:var(--sun)}
+
+/* toast */
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,140%);background:var(--sun);color:#3a2300;font-family:var(--display);font-size:1.3rem;padding:10px 22px;border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.4);transition:transform .35s cubic-bezier(.3,1.6,.5,1);z-index:20;white-space:nowrap;max-width:calc(100% - 32px);overflow:hidden;text-overflow:ellipsis}
+.toast.show{transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <h1>Samir's Space Quest</h1>
+      <p>Explore the Sun, the Moon, the planets and the lava inside Earth. Collect every star!</p>
+    </div>
+    <div class="hud">
+      <div class="starpill" id="starpill" aria-live="polite">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#FFC93C" stroke="#b5520f" stroke-width="1.2" d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>
+        <span id="starcount">0 / 19</span>
+      </div>
+      <button class="iconbtn" id="mute" aria-label="Turn sound off" title="Sound on/off">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#F3F0FF" d="M4 9h4l5-4v14l-5-4H4z"/><path id="wave" fill="none" stroke="#F3F0FF" stroke-width="2" stroke-linecap="round" d="M16 9a4 4 0 010 6M18.5 6.5a7.5 7.5 0 010 11"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <nav class="levels" role="tablist" aria-label="Levels">
+    <button class="lvbtn" role="tab" data-lv="1" aria-selected="true" id="tab1"><span class="num">1</span><span class="lbl"><b>Space Family</b><small>Sun, Earth, Moon</small></span></button>
+    <button class="lvbtn" role="tab" data-lv="5" aria-selected="false" id="tab5"><span class="num">2</span><span class="lbl"><b>Solar System</b><small>Meet 8 planets</small></span></button>
+    <button class="lvbtn" role="tab" data-lv="2" aria-selected="false" id="tab2"><span class="num">3</span><span class="lbl"><b>Inside Earth</b><small>Dig to the lava</small></span></button>
+    <button class="lvbtn" role="tab" data-lv="3" aria-selected="false" id="tab3"><span class="num">4</span><span class="lbl"><b>Moon Shapes</b><small>Why it changes</small></span></button>
+    <button class="lvbtn" role="tab" data-lv="4" aria-selected="false" id="tab4"><span class="num">5</span><span class="lbl"><b>Space Quiz</b><small>Test yourself</small></span></button>
+    <button class="lvbtn" role="tab" data-lv="6" aria-selected="false" id="tab6"><span class="num">6</span><span class="lbl"><b>Spaceship</b><small>Fly &amp; hack planets</small></span></button>
+  </nav>
+
+  <!-- LEVEL 1 -->
+  <section class="level" id="lv1" role="tabpanel" aria-labelledby="tab1">
+    <div class="stage">
+      <canvas class="c1" id="c1" aria-label="The Sun in the middle, the Earth going around it, and the Moon going around the Earth"></canvas>
+      <p class="hint">Tap the Sun, the Earth or the Moon!</p>
+    </div>
+    <div class="card">
+      <p class="eyebrow">Level 1 · Space Family</p>
+      <h2 id="f1title">Who lives in our sky?</h2>
+      <p class="fact" id="f1text">The Earth goes around the Sun, and the Moon goes around the Earth. Tap one of them in the picture to meet it.</p>
+      <div class="row">
+        <button class="btn primary readbtn" data-read="1"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M4 9h4l5-4v14l-5-4H4z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M16 9a4 4 0 010 6"/></svg>Read it to me</button>
+        <button class="btn" id="next1" disabled>Another fact</button>
+      </div>
+      <div class="chips" id="chips1">
+        <span class="chip" data-id="sun"><i>?</i>Sun</span>
+        <span class="chip" data-id="earth"><i>?</i>Earth</span>
+        <span class="chip" data-id="moon"><i>?</i>Moon</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- LEVEL 2 (solar system) -->
+  <section class="level" id="lv5" role="tabpanel" aria-labelledby="tab5" hidden>
+    <div class="stage">
+      <canvas class="c5" id="c5" aria-label="The Sun in the middle with eight planets travelling around it"></canvas>
+      <p class="hint">Tap each planet to meet it!</p>
+    </div>
+    <div class="card">
+      <p class="eyebrow">Level 2 · Solar System</p>
+      <h2 id="f5title">The Sun's big family</h2>
+      <p class="fact" id="f5text">Eight planets travel around the Sun, and Earth is one of them! A trick to remember their order: My Very Excellent Mother Just Served Us Nachos.</p>
+      <div class="row">
+        <button class="btn primary readbtn" data-read="5"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M4 9h4l5-4v14l-5-4H4z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M16 9a4 4 0 010 6"/></svg>Read it to me</button>
+        <button class="btn" id="pause5">Pause</button>
+      </div>
+      <div class="chips" id="chips5"></div>
+      <p class="subtle">The planets are drawn much closer together than they really are, so they fit on the screen.</p>
+    </div>
+  </section>
+
+  <!-- LEVEL 2 -->
+  <section class="level" id="lv2" role="tabpanel" aria-labelledby="tab2" hidden>
+    <div class="stage">
+      <canvas class="c2" id="c2" aria-label="The Earth cut in half, showing the crust, the lava-hot mantle, the liquid outer core and the solid inner core"></canvas>
+      <div class="gauges">
+        <div class="gauge"><small>Depth</small><b id="g-depth">0 km</b></div>
+        <div class="gauge thermo"><small>Temperature</small><b id="g-temp">15 °C</b><div class="bar"><span id="g-bar"></span></div></div>
+      </div>
+      <p class="hint">Drag the drill down, or tap a layer. Tap the volcano too!</p>
+    </div>
+    <div class="card">
+      <p class="eyebrow">Level 3 · Journey to the center</p>
+      <h2 id="f2title">Ready to dig?</h2>
+      <p class="fact" id="f2text">If we cut the Earth in half like an apple, we could see its layers. Let's drill 6,371 km down to the very middle!</p>
+      <div class="row">
+        <button class="btn primary" id="dig">Dig deeper ↓</button>
+        <button class="btn" id="up">Go up ↑</button>
+        <button class="btn lava" id="erupt">Make it erupt!</button>
+      </div>
+      <div class="row">
+        <button class="btn readbtn" data-read="2"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M4 9h4l5-4v14l-5-4H4z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M16 9a4 4 0 010 6"/></svg>Read it to me</button>
+      </div>
+      <div class="chips" id="chips2">
+        <span class="chip" data-id="crust"><i>?</i>Crust</span>
+        <span class="chip" data-id="mantle"><i>?</i>Mantle</span>
+        <span class="chip" data-id="outer"><i>?</i>Outer core</span>
+        <span class="chip" data-id="inner"><i>?</i>Inner core</span>
+        <span class="chip" data-id="volcano"><i>?</i>Volcano</span>
+      </div>
+      <p class="subtle">The crust is drawn thicker than it really is, so you can see it.</p>
+    </div>
+  </section>
+
+  <!-- LEVEL 3 -->
+  <section class="level" id="lv3" role="tabpanel" aria-labelledby="tab3" hidden>
+    <div class="stage">
+      <div class="moonviews">
+        <div style="position:relative">
+          <canvas class="c3" id="c3" aria-label="Looking down from space: sunlight comes from the left, the Moon travels around the Earth"></canvas>
+          <p class="hint">Drag the Moon around the Earth</p>
+        </div>
+        <div class="side">
+          <p>What you see<br>from Earth</p>
+          <canvas id="c3b" aria-label="The shape of the Moon as seen from Earth"></canvas>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <p class="eyebrow">Level 4 · Moon Shapes</p>
+      <h2 id="f3title">New Moon</h2>
+      <p class="fact" id="f3text">The Moon doesn't make its own light. The Sun always lights up half of it. Move the Moon and watch its shape change!</p>
+      <div class="row">
+        <button class="btn primary" id="nextnight">Next week ↻</button>
+        <button class="btn readbtn" data-read="3"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M4 9h4l5-4v14l-5-4H4z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M16 9a4 4 0 010 6"/></svg>Read it to me</button>
+      </div>
+      <p class="subtle">Find all four main shapes:</p>
+      <div class="chips" id="chips3">
+        <span class="chip" data-id="ph0"><i>?</i>New Moon</span>
+        <span class="chip" data-id="ph2"><i>?</i>First half</span>
+        <span class="chip" data-id="ph4"><i>?</i>Full Moon</span>
+        <span class="chip" data-id="ph6"><i>?</i>Last half</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- LEVEL 6 (spaceship) -->
+  <section class="level" id="lv6" role="tabpanel" aria-labelledby="tab6" hidden>
+    <div class="stage">
+      <canvas class="c6" id="c6" aria-label="A spaceship flying between the planets"></canvas>
+      <p class="hint" style="top:12px;bottom:auto">Tap a planet to fly there. Arrow keys work too!</p>
+    </div>
+    <div class="card">
+      <p class="eyebrow">Level 6 · Spaceship mission</p>
+      <h2 id="f6title">Ready for launch, Captain!</h2>
+      <p class="fact" id="f6text">Your spaceship is waiting next to Earth. Tap any planet to fly there. Then shake it super hard to hack it and unlock its secret!</p>
+      <div class="row">
+        <button class="btn lava big" id="shake" disabled>Shake it!</button>
+        <button class="btn readbtn" data-read="6"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M4 9h4l5-4v14l-5-4H4z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M16 9a4 4 0 010 6"/></svg>Read it to me</button>
+      </div>
+      <div><p class="subtle">Hack power</p><div class="meter"><span id="pow"></span></div></div>
+      <p class="subtle">Planets hacked:</p>
+      <div class="chips" id="chips6"></div>
+    </div>
+  </section>
+
+  <!-- LEVEL 4 -->
+  <section class="level quiz" id="lv4" role="tabpanel" aria-labelledby="tab4" hidden>
+    <div class="qcard" id="qcard"></div>
+  </section>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(()=>{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const TAU=Math.PI*2;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const SPEED=reduce?0.35:1;
+const lerp=(a,b,t)=>a+(b-a)*t, clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+
+/* ---------- stars / progress ---------- */
+const ALL={1:['sun','earth','moon'],6:['h-mercury','h-venus','h-pearth','h-mars','h-jupiter','h-saturn','h-uranus','h-neptune'],5:['mercury','venus','pearth','mars','jupiter','saturn','uranus','neptune'],2:['crust','mantle','outer','inner','volcano'],3:['ph0','ph2','ph4','ph6'],4:['q0','q1','q2','q3','q4','q5','q6','q7','q8']};
+const TOTAL=Object.values(ALL).flat().length;
+let stars=new Set();
+try{stars=new Set(JSON.parse(localStorage.getItem('sq-stars')||'[]'))}catch(e){}
+function save(){try{localStorage.setItem('sq-stars',JSON.stringify([...stars]))}catch(e){}}
+function refresh(){
+  const n=[...stars].filter(s=>!s.startsWith('_')).length;
+  $('#starcount').textContent=n+' / '+TOTAL;
+  $$('.chip').forEach(c=>{const got=stars.has(c.dataset.id);c.classList.toggle('got',got);c.querySelector('i').textContent=got?'★':'?'});
+  for(const lv of [1,2,3,5,6]) $('#tab'+lv).classList.toggle('done',ALL[lv].every(id=>stars.has(id)));
+  $('#tab4').classList.toggle('done',stars.has('_quiz'));
+}
+function award(id,label){
+  if(stars.has(id)) return false;
+  stars.add(id);save();refresh();
+  if(!id.startsWith('_')){
+    if(window.KidsSDK)KidsSDK.earn(5,'Space Quest star: '+(label||id));
+    toast('★ +1 star! '+(label||''));ding();
+    const p=$('#starpill');p.classList.remove('pop');void p.offsetWidth;p.classList.add('pop');
+  }
+  return true;
+}
+let toastT;
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),1800)}
+
+/* ---------- sound + voice ---------- */
+let actx=null,muted=false;
+function ac(){if(!actx){try{actx=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(actx&&actx.state==='suspended')actx.resume();return actx}
+function tone(f,t0,d,type='sine',vol=.14){const a=ac();if(!a||muted)return;const o=a.createOscillator(),g=a.createGain(),s=a.currentTime+t0;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(vol,s+.02);g.gain.exponentialRampToValueAtTime(.0001,s+d);o.connect(g).connect(a.destination);o.start(s);o.stop(s+d+.05)}
+function ding(){tone(880,0,.25);tone(1318,.12,.4)}
+function boop(){tone(392,0,.18,'triangle',.1)}
+function buzz(){tone(180,0,.25,'sawtooth',.06)}
+function rumble(){const a=ac();if(!a||muted)return;const len=a.sampleRate*1.6,b=a.createBuffer(1,len,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);const s=a.createBufferSource();s.buffer=b;const f=a.createBiquadFilter();f.type='lowpass';f.frequency.value=180;const g=a.createGain();g.gain.value=.6;s.connect(f).connect(g).connect(a.destination);s.start();tone(70,0,1.2,'sine',.25)}
+const canSpeak='speechSynthesis' in window;
+function speak(txt){if(!canSpeak||muted)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt);u.rate=.88;u.pitch=1.1;speechSynthesis.speak(u)}catch(e){}}
+if(!canSpeak)$$('.readbtn').forEach(b=>b.hidden=true);
+$$('.readbtn').forEach(b=>b.addEventListener('click',()=>{const n=b.dataset.read;speak($('#f'+n+'title').textContent+'. '+$('#f'+n+'text').textContent)}));
+$('#mute').addEventListener('click',()=>{muted=!muted;$('#wave').style.display=muted?'none':'';$('#mute').setAttribute('aria-label',muted?'Turn sound on':'Turn sound off');if(muted&&canSpeak)try{speechSynthesis.cancel()}catch(e){}});
+
+/* ---------- canvas helpers ---------- */
+function setup(cv){
+  const ctx=cv.getContext('2d'),st={cv,ctx,w:300,h:200,stars:[]};
+  for(let i=0;i<160;i++)st.stars.push({x:Math.random(),y:Math.random(),r:Math.random()*1.3+.3,p:Math.random()*TAU});
+  const fit=()=>{const r=cv.getBoundingClientRect();if(!r.width)return;const dpr=Math.min(2,window.devicePixelRatio||1);cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);st.w=r.width;st.h=r.height;ctx.setTransform(dpr,0,0,dpr,0,0)};
+  new ResizeObserver(fit).observe(cv);fit();
+  return st;
+}
+function drawStars(st,t){const{ctx,w,h}=st;for(const s of st.stars){ctx.globalAlpha=.35+.65*Math.abs(Math.sin(t*.8+s.p));ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(s.x*w,s.y*h,s.r,0,TAU);ctx.fill()}ctx.globalAlpha=1}
+function pt(cv,e){const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
+function circle(ctx,x,y,r){ctx.beginPath();ctx.arc(x,y,r,0,TAU)}
+
+function drawSun(ctx,x,y,r,t){
+  let g=ctx.createRadialGradient(x,y,r*.6,x,y,r*2.6);
+  g.addColorStop(0,'rgba(255,190,60,.55)');g.addColorStop(1,'rgba(255,120,20,0)');
+  ctx.fillStyle=g;circle(ctx,x,y,r*2.6);ctx.fill();
+  ctx.save();ctx.translate(x,y);ctx.rotate(t*.08);
+  ctx.fillStyle='rgba(255,200,70,.8)';
+  for(let i=0;i<14;i++){const a=i/14*TAU,l=r*(1.32+.12*Math.sin(t*2+i*1.7));ctx.beginPath();ctx.moveTo(Math.cos(a-.12)*r*.95,Math.sin(a-.12)*r*.95);ctx.lineTo(Math.cos(a)*l,Math.sin(a)*l);ctx.lineTo(Math.cos(a+.12)*r*.95,Math.sin(a+.12)*r*.95);ctx.fill()}
+  ctx.restore();
+  g=ctx.createRadialGradient(x-r*.3,y-r*.3,r*.1,x,y,r);
+  g.addColorStop(0,'#FFF7C2');g.addColorStop(.55,'#FFC93C');g.addColorStop(1,'#FF8A1F');
+  ctx.fillStyle=g;circle(ctx,x,y,r);ctx.fill();
+  ctx.fillStyle='rgba(255,140,30,.35)';
+  for(let i=0;i<7;i++){const a=i*2.1+t*.05,d=r*(.25+.5*((i*37)%10)/10);circle(ctx,x+Math.cos(a)*d,y+Math.sin(a)*d,r*.09);ctx.fill()}
+  // friendly face
+  ctx.fillStyle='#8a3b00';circle(ctx,x-r*.3,y-r*.12,r*.08);ctx.fill();circle(ctx,x+r*.3,y-r*.12,r*.08);ctx.fill();
+  ctx.strokeStyle='#8a3b00';ctx.lineWidth=Math.max(2,r*.06);ctx.lineCap='round';ctx.beginPath();ctx.arc(x,y+r*.08,r*.3,.2*Math.PI,.8*Math.PI);ctx.stroke();
+}
+const LAND=[[0,-.35,.38,.24],[.55,.1,.3,.38],[1.15,-.2,.42,.3],[1.5,.45,.25,.18],[.9,.55,.2,.15],[1.75,-.5,.22,.15],[.3,.6,.35,.12]];
+function drawEarth(ctx,x,y,r,dx,dy,spin){
+  ctx.save();circle(ctx,x,y,r);ctx.clip();
+  let g=ctx.createRadialGradient(x-r*.3,y-r*.3,r*.1,x,y,r);g.addColorStop(0,'#6cc4ff');g.addColorStop(1,'#1d5fb8');
+  ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2);
+  ctx.fillStyle='#4cc06a';
+  for(const[lon,lat,sw,sh]of LAND){const u=((lon+spin)%2+2)%2-1;const px=x+u*r*1.25;ctx.beginPath();ctx.ellipse(px,y+lat*r,sw*r*(1-Math.abs(u)*.5),sh*r,0,0,TAU);ctx.fill()}
+  ctx.fillStyle='rgba(255,255,255,.75)';ctx.beginPath();ctx.ellipse(x,y-r*.92,r*.6,r*.16,0,0,TAU);ctx.fill();ctx.beginPath();ctx.ellipse(x,y+r*.94,r*.55,r*.14,0,0,TAU);ctx.fill();
+  g=ctx.createLinearGradient(x-dx*r,y-dy*r,x+dx*r,y+dy*r);
+  g.addColorStop(0,'rgba(4,6,30,0)');g.addColorStop(.45,'rgba(4,6,30,0)');g.addColorStop(.62,'rgba(4,6,30,.72)');g.addColorStop(1,'rgba(4,6,30,.82)');
+  ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2);
+  ctx.restore();
+  ctx.strokeStyle='rgba(120,200,255,.55)';ctx.lineWidth=Math.max(1.5,r*.08);circle(ctx,x,y,r+r*.04);ctx.stroke();
+}
+const CRATERS=[[-.3,-.25,.18],[.35,.1,.22],[-.1,.4,.14],[.15,-.45,.1],[-.5,.15,.11],[.5,-.3,.09]];
+function drawMoon(ctx,x,y,r,dx,dy){
+  ctx.save();circle(ctx,x,y,r);ctx.clip();
+  ctx.fillStyle='#d9dbe6';ctx.fillRect(x-r,y-r,r*2,r*2);
+  ctx.fillStyle='#b2b5c6';for(const[cx,cy,cr]of CRATERS){circle(ctx,x+cx*r,y+cy*r,cr*r);ctx.fill()}
+  const g=ctx.createLinearGradient(x-dx*r,y-dy*r,x+dx*r,y+dy*r);
+  g.addColorStop(0,'rgba(4,6,30,0)');g.addColorStop(.47,'rgba(4,6,30,0)');g.addColorStop(.56,'rgba(4,6,30,.8)');g.addColorStop(1,'rgba(4,6,30,.88)');
+  ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2);ctx.restore();
+}
+function label(ctx,txt,x,y,size,color='#F3F0FF'){ctx.font=`${size}px 'Lilita One', 'Trebuchet MS', sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=4;ctx.strokeStyle='rgba(5,8,32,.85)';ctx.strokeText(txt,x,y);ctx.fillStyle=color;ctx.fillText(txt,x,y)}
+
+/* ---------- LEVEL 1 ---------- */
+const S1=setup($('#c1'));
+const FACTS={
+  sun:{t:'The Sun',f:['The Sun is a star! It is a giant ball of super hot, glowing gas.','The Sun is so big that more than one million Earths could fit inside it.','Sunlight takes about 8 minutes to travel all the way to Earth.','The Sun gives us light and warmth. Never look straight at it, because it can hurt your eyes!']},
+  earth:{t:'The Earth',f:['Earth is our home. It is the third planet from the Sun.','Earth spins around once every day. The side facing the Sun has daytime, and the other side has night.','Earth takes one whole year, 365 days, to travel all the way around the Sun.','Most of Earth is covered in water. That is why it looks blue from space!']},
+  moon:{t:'The Moon',f:['The Moon travels around the Earth. One trip takes about a month.','The Moon has no light of its own. It shines because sunlight bounces off it.','Astronauts first walked on the Moon in 1969.','There is no wind on the Moon, so the astronauts\' footprints are still there!']}
+};
+const L1={sel:null,a:.7,m:0,idx:{sun:0,earth:0,moon:0},pos:{}};
+function showL1(id){const F=FACTS[id];$('#f1title').textContent=F.t;$('#f1text').textContent=F.f[L1.idx[id]];$('#next1').disabled=false}
+function drawL1(dt,t){
+  const{ctx,w,h}=S1;ctx.clearRect(0,0,w,h);drawStars(S1,t);
+  const mn=Math.min(w,h),cx=w/2,cy=h/2,sr=mn*.12;
+  const er=mn*.058,mor=er*2.4,mr=er*.4;
+  const orx=w/2-mor-mr-10,ory=h/2-mor-mr-10;
+  const slow=L1.sel?.3:1;
+  L1.a+=dt*.13*SPEED*slow;L1.m+=dt*.85*SPEED*slow;
+  const ex=cx+Math.cos(L1.a)*orx,ey=cy+Math.sin(L1.a)*ory;
+  const mx=ex+Math.cos(L1.m)*mor,my=ey+Math.sin(L1.m)*mor;
+  ctx.setLineDash([3,9]);ctx.lineWidth=1.5;ctx.strokeStyle='rgba(185,182,224,.35)';
+  ctx.beginPath();ctx.ellipse(cx,cy,orx,ory,0,0,TAU);ctx.stroke();
+  ctx.strokeStyle='rgba(185,182,224,.25)';circle(ctx,ex,ey,mor);ctx.stroke();ctx.setLineDash([]);
+  drawSun(ctx,cx,cy,sr,t);
+  let dx=ex-cx,dy=ey-cy,dl=Math.hypot(dx,dy)||1;dx/=dl;dy/=dl;
+  drawEarth(ctx,ex,ey,er,dx,dy,t*.15);
+  let mdx=mx-cx,mdy=my-cy,ml=Math.hypot(mdx,mdy)||1;
+  drawMoon(ctx,mx,my,mr,mdx/ml,mdy/ml);
+  L1.pos={sun:[cx,cy,sr],earth:[ex,ey,er],moon:[mx,my,mr]};
+  const fs=Math.max(13,mn*.042);
+  label(ctx,'Sun',cx,cy+sr*1.75,fs*1.1,'#FFC93C');
+  label(ctx,'Earth',ex,ey+er+fs*.9,fs,'#7fd0ff');
+  label(ctx,'Moon',mx,my-mr-fs*.7,fs*.85,'#DADDEB');
+  if(L1.sel){const[x,y,r]=L1.pos[L1.sel];ctx.strokeStyle='#FFC93C';ctx.lineWidth=3;ctx.setLineDash([6,6]);ctx.lineDashOffset=-t*20;circle(ctx,x,y,r+8+Math.sin(t*4)*2);ctx.stroke();ctx.setLineDash([])}
+}
+$('#c1').addEventListener('pointerdown',e=>{
+  ac();const p=pt(S1.cv,e);let best=null,bd=1e9;
+  for(const id of ['moon','earth','sun']){const[x,y,r]=L1.pos[id]||[0,0,0];const d=Math.hypot(p.x-x,p.y-y);const hit=Math.max(r*1.4,26);if(d<hit&&d-hit<bd){bd=d-hit;best=id}}
+  if(!best){L1.sel=null;return}
+  L1.sel=best;boop();showL1(best);award(best,FACTS[best].t);
+});
+$('#next1').addEventListener('click',()=>{if(!L1.sel)return;L1.idx[L1.sel]=(L1.idx[L1.sel]+1)%FACTS[L1.sel].f.length;showL1(L1.sel);boop()});
+
+/* ---------- LEVEL 2 ---------- */
+const S2=setup($('#c2'));
+const LAYERS={
+  surface:{t:'Ready to dig?',f:'If we cut the Earth in half like an apple, we could see its layers. Let\'s drill 6,371 km down to the very middle!'},
+  crust:{t:'The Crust',f:'This is the rocky skin we live on. Compared to the whole Earth, it is thinner than the skin on an apple! Under the ocean it is only about 5 km thick.'},
+  mantle:{t:'The Mantle',f:'Super hot rock! It is so hot that it slowly moves and swirls, like thick, sticky toffee. In some places the rock melts into magma. When magma comes out of a volcano, we call it lava!'},
+  outer:{t:'The Outer Core',f:'A giant sea of liquid metal, mostly iron. As it swirls around, it turns the whole Earth into a magnet. That is why a compass points north!'},
+  inner:{t:'The Inner Core',f:'A solid ball of iron at the very center. It is about as hot as the surface of the Sun! It stays solid because all the rock above squeezes it so hard.'},
+  volcano:{t:'Volcano!',f:'Magma pushes up from deep inside and bursts out as lava. Lava can be hotter than 1,000 °C. When it cools down, it turns into brand new rock!'}
+};
+const STOPS=[0,.03,.25,.63,.97];
+const B={crust:.94,mantle:.55,outer:.19}; // drawn radius fractions at the bottom of each layer
+const L2={d:0,target:0,layer:'surface',drag:false,erupt:0,parts:[],smoke:[],geo:{}};
+function layerAt(d){const f=1-d;if(d<.004)return 'surface';if(f>B.crust)return 'crust';if(f>B.mantle)return 'mantle';if(f>B.outer)return 'outer';return 'inner'}
+function realDepth(d){const f=1-d;let R;if(f>=.94)R=lerp(6336,6371,(f-.94)/.06);else if(f>=.55)R=lerp(3480,6336,(f-.55)/.39);else if(f>=.19)R=lerp(1220,3480,(f-.19)/.36);else R=lerp(0,1220,f/.19);return 6371-R}
+const TEMP=[[0,15],[35,500],[2890,3700],[5150,5000],[6371,5200]];
+function tempAt(km){for(let i=1;i<TEMP.length;i++)if(km<=TEMP[i][0]){const[a,ta]=TEMP[i-1],[b,tb]=TEMP[i];return lerp(ta,tb,(km-a)/(b-a))}return 5200}
+function showL2(id){$('#f2title').textContent=LAYERS[id].t;$('#f2text').textContent=LAYERS[id].f}
+const VA=-2.25; // volcano angle
+function drawL2(dt,t){
+  const{ctx,w,h}=S2;ctx.clearRect(0,0,w,h);
+  const R=Math.min(w*.42,h*.39),cx=w/2,cy=h*.57;L2.geo={cx,cy,R};
+  ctx.save();
+  if(L2.erupt>0&&!reduce)ctx.translate((Math.random()-.5)*4,(Math.random()-.5)*4);
+  drawStars(S2,t);
+  // glow
+  let g=ctx.createRadialGradient(cx,cy,R*.9,cx,cy,R*1.35);g.addColorStop(0,'rgba(255,110,40,.35)');g.addColorStop(1,'rgba(255,110,40,0)');ctx.fillStyle=g;circle(ctx,cx,cy,R*1.35);ctx.fill();
+  // crust
+  g=ctx.createRadialGradient(cx,cy,R*.9,cx,cy,R);g.addColorStop(0,'#5a3220');g.addColorStop(1,'#8b5a36');ctx.fillStyle=g;circle(ctx,cx,cy,R);ctx.fill();
+  // mantle
+  g=ctx.createRadialGradient(cx,cy,R*.55,cx,cy,R*.94);g.addColorStop(0,'#ff7a1a');g.addColorStop(.55,'#d8380f');g.addColorStop(1,'#8f1d0c');ctx.fillStyle=g;circle(ctx,cx,cy,R*.94);ctx.fill();
+  // swirling lava (convection)
+  ctx.save();ctx.beginPath();ctx.arc(cx,cy,R*.94,0,TAU);ctx.arc(cx,cy,R*.55,0,TAU,true);ctx.clip();
+  ctx.globalCompositeOperation='lighter';
+  const cells=8;
+  for(let c=0;c<cells;c++){
+    const ca=c/cells*TAU+t*.015*SPEED,ccx=cx+Math.cos(ca)*.745*R,ccy=cy+Math.sin(ca)*.745*R,lr=.14*R,dir=c%2?1:-1;
+    for(let k=0;k<6;k++){
+      const ph=t*.45*dir*SPEED+k/6*TAU+c;const bx=ccx+Math.cos(ph)*lr,by=ccy+Math.sin(ph)*lr*1.1;const br=R*(.07+.025*Math.sin(t*1.3+k+c));
+      const bg=ctx.createRadialGradient(bx,by,0,bx,by,br);bg.addColorStop(0,'rgba(255,225,110,.55)');bg.addColorStop(.5,'rgba(255,140,30,.25)');bg.addColorStop(1,'rgba(255,90,20,0)');
+      ctx.fillStyle=bg;circle(ctx,bx,by,br);ctx.fill();
+    }
+  }
+  // rising bubbles
+  for(let i=0;i<26;i++){const a=i*2.399,life=((t*.18*SPEED+i*.137)%1);const rr=R*(.56+life*.37);ctx.fillStyle=`rgba(255,240,160,${.5*(1-life)})`;circle(ctx,cx+Math.cos(a)*rr,cy+Math.sin(a)*rr,R*.012*(1.2-life));ctx.fill()}
+  ctx.restore();
+  // outer core
+  g=ctx.createRadialGradient(cx,cy,R*.19,cx,cy,R*.55);g.addColorStop(0,'#ffe36b');g.addColorStop(.6,'#ffb11f');g.addColorStop(1,'#f07a12');ctx.fillStyle=g;circle(ctx,cx,cy,R*.55);ctx.fill();
+  ctx.save();circle(ctx,cx,cy,R*.55);ctx.clip();ctx.globalCompositeOperation='lighter';ctx.lineCap='round';
+  for(let i=0;i<5;i++){ctx.strokeStyle='rgba(255,255,210,.22)';ctx.lineWidth=R*.018;const rr=R*(.25+i*.065);const a0=t*(.35+i*.08)*SPEED*(i%2?1:-1)+i;ctx.beginPath();ctx.arc(cx,cy,rr,a0,a0+1.6);ctx.stroke();ctx.beginPath();ctx.arc(cx,cy,rr,a0+Math.PI,a0+Math.PI+1.1);ctx.stroke()}
+  ctx.restore();
+  // inner core
+  const pulse=1+.06*Math.sin(t*2.2);
+  g=ctx.createRadialGradient(cx,cy,0,cx,cy,R*.34*pulse);g.addColorStop(0,'rgba(255,255,230,.7)');g.addColorStop(1,'rgba(255,230,120,0)');ctx.fillStyle=g;circle(ctx,cx,cy,R*.34*pulse);ctx.fill();
+  g=ctx.createRadialGradient(cx-R*.05,cy-R*.05,0,cx,cy,R*.19);g.addColorStop(0,'#ffffff');g.addColorStop(.5,'#fff3a8');g.addColorStop(1,'#ffcb3c');ctx.fillStyle=g;circle(ctx,cx,cy,R*.19);ctx.fill();
+  // surface band: ocean + land
+  ctx.lineWidth=R*.026;ctx.strokeStyle='#2f8fe0';ctx.beginPath();ctx.arc(cx,cy,R-R*.013,0,TAU);ctx.stroke();
+  ctx.strokeStyle='#45b562';for(const[a,b]of[[-1.95,-1.1],[-.6,.3],[.9,1.6],[2.2,2.8]]){ctx.beginPath();ctx.arc(cx,cy,R-R*.013,a,b);ctx.stroke()}
+  ctx.strokeStyle='#8b6a3e';ctx.beginPath();ctx.arc(cx,cy,R-R*.013,VA-.18,VA+.18);ctx.stroke();
+  // volcano
+  const vx=cx+Math.cos(VA)*R,vy=cy+Math.sin(VA)*R;
+  ctx.save();ctx.translate(vx,vy);ctx.rotate(VA+Math.PI/2);
+  const vh=R*.2,vb=R*.2,ct=R*.04;
+  ctx.strokeStyle=L2.erupt>0?'#fff0a0':'#ff8a2a';ctx.lineWidth=R*.022;ctx.beginPath();ctx.moveTo(0,R*.09);ctx.lineTo(0,-vh+2);ctx.stroke();
+  g=ctx.createLinearGradient(0,-vh,0,0);g.addColorStop(0,'#6b4426');g.addColorStop(1,'#4a2c18');
+  ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(-vb,R*.01);ctx.quadraticCurveTo(-vb*.4,-vh*.4,-ct,-vh);ctx.lineTo(ct,-vh);ctx.quadraticCurveTo(vb*.4,-vh*.4,vb,R*.01);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='#ff8a2a';ctx.lineWidth=R*.012;ctx.beginPath();ctx.moveTo(0,-vh);ctx.quadraticCurveTo(-vb*.15,-vh*.6,-vb*.3,-vh*.25);ctx.stroke();ctx.beginPath();ctx.moveTo(ct*.4,-vh);ctx.quadraticCurveTo(vb*.25,-vh*.55,vb*.42,-vh*.15);ctx.stroke();
+  ctx.fillStyle=`rgba(255,200,80,${.6+.4*Math.sin(t*5)})`;ctx.beginPath();ctx.ellipse(0,-vh,ct*1.1,ct*.45,0,0,TAU);ctx.fill();
+  ctx.restore();
+  const nx=Math.cos(VA),ny=Math.sin(VA),tipx=vx+nx*R*.2,tipy=vy+ny*R*.2;L2.geo.v=[vx+nx*R*.1,vy+ny*R*.1];
+  // eruption particles
+  if(L2.erupt>0){L2.erupt-=dt;const n=reduce?2:7;for(let i=0;i<n;i++){const sp=R*(1.1+Math.random()*1.1),sa=(Math.random()-.5)*.9;L2.parts.push({x:tipx,y:tipy,vx:(nx*Math.cos(sa)-ny*Math.sin(sa))*sp,vy:(ny*Math.cos(sa)+nx*Math.sin(sa))*sp,l:1,r:R*(.012+Math.random()*.018)})}if(Math.random()<.5)L2.smoke.push({x:tipx,y:tipy,l:1,r:R*.04})}
+  for(const p of L2.parts){const gx=cx-p.x,gy=cy-p.y,gl=Math.hypot(gx,gy)||1;p.vx+=gx/gl*R*2.4*dt;p.vy+=gy/gl*R*2.4*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.l-=dt*.75;if(Math.hypot(p.x-cx,p.y-cy)<R)p.l-=dt*3}
+  L2.parts=L2.parts.filter(p=>p.l>0);
+  for(const p of L2.parts){ctx.fillStyle=p.l>.6?'#fff0a0':p.l>.3?'#ff9a2a':'#c9300f';circle(ctx,p.x,p.y,p.r);ctx.fill()}
+  for(const s of L2.smoke){s.x+=nx*R*.25*dt;s.y+=ny*R*.25*dt;s.r+=R*.06*dt;s.l-=dt*.45}
+  L2.smoke=L2.smoke.filter(s=>s.l>0);
+  for(const s of L2.smoke){ctx.fillStyle=`rgba(120,110,130,${.35*s.l})`;circle(ctx,s.x,s.y,s.r);ctx.fill()}
+  // layer labels
+  const fs=Math.max(12,R*.075),la=.62;
+  const lab=(txt,rf,col)=>label(ctx,txt,cx+Math.cos(la)*rf*R,cy+Math.sin(la)*rf*R,fs,col);
+  lab('Mantle',.745,'#fff');lab('Outer core',.40,'#5a2a00');lab('Inner core',0,'#7a4a00');
+  ctx.strokeStyle='rgba(243,240,255,.7)';ctx.lineWidth=1.5;const cxL=cx+Math.cos(.25)*R*.97,cyL=cy+Math.sin(.25)*R*.97;ctx.beginPath();ctx.moveTo(cxL,cyL);ctx.lineTo(cxL+R*.12,cyL+R*.12);ctx.stroke();
+  label(ctx,'Crust',Math.min(w-fs*2,cxL+R*.12+fs*1.4),cyL+R*.12+fs*.5,fs,'#F3F0FF');
+  // highlight current layer
+  const lay=L2.layer;
+  if(lay!=='surface'){const rng={crust:[.94,1],mantle:[.55,.94],outer:[.19,.55],inner:[0,.19]}[lay];ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=2.5;ctx.setLineDash([7,6]);ctx.lineDashOffset=-t*25;circle(ctx,cx,cy,rng[1]*R);ctx.stroke();if(rng[0]>0){circle(ctx,cx,cy,rng[0]*R);ctx.stroke()}ctx.setLineDash([])}
+  // drill
+  const top=cy-R,dy=top+L2.d*R;
+  ctx.fillStyle='#c7cbe0';ctx.strokeStyle='#2b3170';ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(cx-R*.07,top+2);ctx.lineTo(cx,top-R*.2);ctx.lineTo(cx+R*.07,top+2);ctx.closePath();ctx.globalAlpha=.9;ctx.stroke();ctx.globalAlpha=1;
+  ctx.strokeStyle='#e8ebff';ctx.lineWidth=Math.max(3,R*.018);ctx.beginPath();ctx.moveTo(cx,top-R*.2);ctx.lineTo(cx,dy);ctx.stroke();
+  ctx.fillStyle='#FFC93C';ctx.beginPath();ctx.arc(cx,top-R*.2,R*.025,0,TAU);ctx.fill();
+  ctx.save();ctx.translate(cx,dy);ctx.rotate(Math.sin(t*30)*.05);
+  ctx.fillStyle='#9aa0c0';ctx.strokeStyle='#2b3170';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-R*.045,-R*.05);ctx.lineTo(R*.045,-R*.05);ctx.lineTo(0,R*.05);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.strokeStyle='#2b3170';ctx.lineWidth=1.5;for(let i=0;i<3;i++){const yy=-R*.035+i*R*.025;ctx.beginPath();ctx.moveTo(-R*.035+i*R*.012,yy);ctx.lineTo(R*.035-i*R*.012,yy+R*.012);ctx.stroke()}
+  ctx.restore();
+  ctx.strokeStyle='rgba(255,201,60,.8)';ctx.lineWidth=2;circle(ctx,cx,dy,R*.08+Math.sin(t*5)*2);ctx.stroke();
+  L2.geo.tip=[cx,dy];
+  ctx.restore();
+
+  // movement + gauges
+  if(!L2.drag)L2.d+=(L2.target-L2.d)*Math.min(1,dt*2.2*SPEED+.01);
+  const km=realDepth(L2.d),tc=tempAt(km);
+  $('#g-depth').textContent=Math.round(km).toLocaleString('en-US')+' km';
+  $('#g-temp').textContent=Math.round(tc/10)*10>20?Math.round(tc/10*1)*10+' °C':'15 °C';
+  $('#g-bar').style.width=clamp(tc/5200*100,2,100)+'%';
+  const nl=layerAt(L2.d);
+  if(nl!==L2.layer){L2.layer=nl;showL2(nl);if(nl!=='surface'){boop();award(nl,LAYERS[nl].t)}}
+}
+function erupt(){if(L2.erupt>0)return;L2.erupt=2.6;rumble();showL2('volcano');award('volcano','Volcano!')}
+$('#erupt').addEventListener('click',()=>{ac();erupt()});
+$('#dig').addEventListener('click',()=>{ac();const n=STOPS.find(s=>s>Math.max(L2.d,L2.target)+.01);if(n!==undefined)L2.target=n});
+$('#up').addEventListener('click',()=>{ac();const p=[...STOPS].reverse().find(s=>s<Math.min(L2.d,L2.target)-.01);L2.target=p===undefined?0:p});
+const c2=$('#c2');
+c2.addEventListener('pointerdown',e=>{
+  ac();const p=pt(c2,e),{cx,cy,R,tip,v}=L2.geo;
+  if(v&&Math.hypot(p.x-v[0],p.y-v[1])<R*.2){erupt();return}
+  if(tip&&Math.hypot(p.x-tip[0],p.y-tip[1])<Math.max(30,R*.12)){L2.drag=true;c2.setPointerCapture(e.pointerId);return}
+  const dist=Math.hypot(p.x-cx,p.y-cy)/R;
+  if(dist<=1){const f=dist;L2.target=f>B.crust?STOPS[1]:f>B.mantle?STOPS[2]:f>B.outer?STOPS[3]:STOPS[4]}
+});
+c2.addEventListener('pointermove',e=>{if(!L2.drag)return;const p=pt(c2,e),{cy,R}=L2.geo;L2.d=clamp((p.y-(cy-R))/R,0,1);L2.target=L2.d});
+const endDrag=()=>{L2.drag=false};c2.addEventListener('pointerup',endDrag);c2.addEventListener('pointercancel',endDrag);
+
+
+/* ---------- LEVEL 2 (solar system) ---------- */
+const S5=setup($('#c5'));
+const PL=[
+ {id:'mercury',n:'Mercury',s:.38,c:['#d8cfc4','#8f8378'],f:'Mercury is the closest planet to the Sun, and the smallest. A year on Mercury lasts only 88 days!'},
+ {id:'venus',n:'Venus',s:.55,c:['#fff0c2','#d9a64e'],f:'Venus is the hottest planet, even hotter than Mercury, because its thick clouds trap the heat like a blanket. It is the brightest planet in our night sky.'},
+ {id:'pearth',n:'Earth',s:.58,c:null,f:'Earth is our home! It is the only planet we know that has living things, like plants, animals and you.'},
+ {id:'mars',n:'Mars',s:.45,c:['#ffab7a','#c2461f'],f:'Mars is the Red Planet. Its dust is rusty red. Robot explorers called rovers are driving around on Mars right now!'},
+ {id:'jupiter',n:'Jupiter',s:1.25,c:['#f3dcb6','#c08a5a'],f:'Jupiter is the biggest planet. More than 1,000 Earths could fit inside it! Its Great Red Spot is a giant storm bigger than the whole Earth.'},
+ {id:'saturn',n:'Saturn',s:1.05,c:['#fbe9b7','#d2a957'],f:'Saturn is famous for its beautiful rings. They are made of billions of chunks of ice and rock, some as small as sand and some as big as a house.'},
+ {id:'uranus',n:'Uranus',s:.8,c:['#d6fbff','#6fd0dd'],f:'Uranus is an ice giant that spins on its side, like a ball rolling around the Sun.'},
+ {id:'neptune',n:'Neptune',s:.78,c:['#9fc0ff','#3657d8'],f:'Neptune is the farthest planet from the Sun. It is very cold and dark, and it has the fastest winds in the whole solar system!'}
+];
+$('#chips5').innerHTML=PL.map(p=>`<span class="chip" data-id="${p.id}"><i>?</i>${p.n}</span>`).join('');
+refresh();
+const L5={sel:null,paused:false,ang:PL.map((_,i)=>i*2.1+.5),pos:{}};
+$('#pause5').addEventListener('click',()=>{L5.paused=!L5.paused;$('#pause5').textContent=L5.paused?'Play':'Pause';boop()});
+function drawPlanet(ctx,p,x,y,r,sx,sy,t){
+  if(p.id==='pearth'){drawEarth(ctx,x,y,r,sx,sy,t*.2);return}
+  if(p.id==='saturn'){ctx.strokeStyle='rgba(230,205,150,.55)';ctx.lineWidth=r*.35;ctx.beginPath();ctx.ellipse(x,y,r*2,r*.6,-.25,Math.PI,TAU);ctx.stroke()}
+  ctx.save();circle(ctx,x,y,r);ctx.clip();
+  const g=ctx.createRadialGradient(x-r*.35,y-r*.35,r*.1,x,y,r);g.addColorStop(0,p.c[0]);g.addColorStop(1,p.c[1]);ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2);
+  if(p.id==='jupiter'||p.id==='saturn'){ctx.fillStyle='rgba(150,95,55,.35)';for(let i=-3;i<=3;i++){ctx.fillRect(x-r,y+i*r*.28-r*.05,r*2,r*.1)}if(p.id==='jupiter'){ctx.fillStyle='#c4502e';ctx.beginPath();ctx.ellipse(x+r*.3,y+r*.35,r*.22,r*.13,0,0,TAU);ctx.fill()}}
+  if(p.id==='mars'){ctx.fillStyle='rgba(255,255,255,.8)';ctx.beginPath();ctx.ellipse(x,y-r*.92,r*.4,r*.14,0,0,TAU);ctx.fill()}
+  const sh=ctx.createLinearGradient(x-sx*r,y-sy*r,x+sx*r,y+sy*r);sh.addColorStop(0,'rgba(4,6,30,0)');sh.addColorStop(.45,'rgba(4,6,30,0)');sh.addColorStop(.75,'rgba(4,6,30,.65)');sh.addColorStop(1,'rgba(4,6,30,.8)');ctx.fillStyle=sh;ctx.fillRect(x-r,y-r,r*2,r*2);
+  ctx.restore();
+  if(p.id==='saturn'){ctx.strokeStyle='rgba(240,215,160,.85)';ctx.lineWidth=r*.35;ctx.beginPath();ctx.ellipse(x,y,r*2,r*.6,-.25,0,Math.PI);ctx.stroke()}
+}
+function drawL5(dt,t){
+  const{ctx,w,h}=S5;ctx.clearRect(0,0,w,h);drawStars(S5,t);
+  const cx=w/2,cy=h/2,mn=Math.min(w,h*1.45),sr=mn*.065,base=mn*.022;
+  const kx=w*.46,ky=h*.44,r0=sr*1.9;
+  const orb=PL.map((p,i)=>{const f=r0/kx+(1-r0/kx)*Math.pow(i/7,.9);return[kx*f,ky*f]});
+  ctx.setLineDash([2,7]);ctx.lineWidth=1.2;ctx.strokeStyle='rgba(185,182,224,.3)';
+  for(const[rx,ry]of orb){ctx.beginPath();ctx.ellipse(cx,cy,rx,ry,0,0,TAU);ctx.stroke()}ctx.setLineDash([]);
+  // asteroid belt
+  const[bx1,by1]=orb[3],[bx2,by2]=orb[4];ctx.fillStyle='rgba(200,190,170,.55)';
+  for(let i=0;i<120;i++){const a=i*2.399+t*.05*SPEED,f=.25+((i*53)%50)/100;circle(ctx,cx+Math.cos(a)*lerp(bx1,bx2,f),cy+Math.sin(a)*lerp(by1,by2,f),.6+(i%3)*.5);ctx.fill()}
+  const slow=L5.paused?0:(L5.sel?.3:1);
+  const items=PL.map((p,i)=>{const[rx,ry]=orb[i];L5.ang[i]+=dt*SPEED*slow*.55*Math.pow(orb[0][0]/rx,1.5);const a=L5.ang[i];return{p,x:cx+Math.cos(a)*rx,y:cy+Math.sin(a)*ry,r:Math.max(3.5,base*p.s)}});
+  const draws=[...items,{sun:true,y:cy}].sort((a,b)=>a.y-b.y);
+  const fs=Math.max(11,mn*.03),showAll=w>520;
+  for(const it of draws){
+    if(it.sun){drawSun(ctx,cx,cy,sr,t);continue}
+    let sx=it.x-cx,sy=it.y-cy,l=Math.hypot(sx,sy)||1;drawPlanet(ctx,it.p,it.x,it.y,it.r,sx/l,sy/l,t);
+    L5.pos[it.p.id]=[it.x,it.y,it.r];
+    if(showAll||L5.sel===it.p.id||stars.has(it.p.id))label(ctx,it.p.n,it.x,it.y+it.r+fs*.9,fs,stars.has(it.p.id)?'#F3F0FF':'#B9B6E0');
+  }
+  if(L5.sel){const[x,y,r]=L5.pos[L5.sel];ctx.strokeStyle='#FFC93C';ctx.lineWidth=2.5;ctx.setLineDash([5,5]);ctx.lineDashOffset=-t*20;circle(ctx,x,y,r+(L5.sel==='saturn'?r*1.2:7));ctx.stroke();ctx.setLineDash([])}
+  L5.sun=[cx,cy,sr];
+}
+$('#c5').addEventListener('pointerdown',e=>{
+  ac();const p=pt(S5.cv,e);let best=null,bd=1e9;
+  for(const pl of PL){const q=L5.pos[pl.id];if(!q)continue;const d=Math.hypot(p.x-q[0],p.y-q[1]),hit=Math.max(q[2]*1.5,22);if(d<hit&&d<bd){bd=d;best=pl}}
+  if(!best){const[sx,sy,sr]=L5.sun||[0,0,0];if(Math.hypot(p.x-sx,p.y-sy)<sr*1.2){L5.sel=null;boop();$('#f5title').textContent='The Sun';$('#f5text').textContent='The Sun sits in the middle. Its gravity pulls on all the planets and keeps them going around and around, so they never fly away.'}return}
+  L5.sel=best.id;boop();$('#f5title').textContent=best.n;$('#f5text').textContent=(PL.indexOf(best)+1)+(['st','nd','rd'][PL.indexOf(best)]||'th')+' planet from the Sun. '+best.f;award(best.id,best.n);
+});
+
+
+/* ---------- LEVEL 6: spaceship ---------- */
+const S6=setup($('#c6'));
+const SECRET={
+ mercury:'Mercury has no air around it, so its sky is always black, even in the daytime!',
+ venus:'On Venus, one day is longer than one whole year! Venus spins very, very slowly.',
+ pearth:'Earth is the only planet that is not named after a god from old stories. Its name just means "the ground".',
+ mars:'Mars has the tallest volcano in the solar system. It is called Olympus Mons, and it is more than twice as tall as Mount Everest!',
+ jupiter:'Jupiter has more than 90 moons! One of them, Ganymede, is even bigger than the planet Mercury.',
+ saturn:'Saturn is so light for its size that it could float in water, if you had a bathtub big enough!',
+ uranus:'Uranus is so far away that one trip around the Sun takes 84 years. A birthday there would come only once in a lifetime!',
+ neptune:'Neptune was found with math! Scientists worked out where it should be before anyone ever saw it in a telescope.'
+};
+const FX={mercury:['#b9b0a6','#7d746b'],venus:['#ffe39a','#e9b85a'],pearth:['#3fa7f5','#4cc06a','#ffffff'],mars:['#e0632f','#ff9a6a'],jupiter:['#e8c79a','#c4502e','#fff0d0'],saturn:['#f5e3b0','#dfe6ff'],uranus:['#bff4ff','#6fd0dd'],neptune:['#7fa8ff','#ffffff']};
+const LAY={mercury:[.17,.33],venus:[.26,.7],pearth:[.37,.3],mars:[.46,.74],jupiter:[.59,.34],saturn:[.73,.7],uranus:[.84,.3],neptune:[.93,.68]};
+const L6={x:0,y:0,vx:0,vy:0,ang:-.5,init:false,state:'free',goal:null,tx:null,ty:null,dock:null,orbit:0,power:0,kick:0,parts:[],keys:{},pos:{},flash:0,thrust:0};
+const pname=id=>PL.find(p=>p.id===id).n;
+$('#chips6').innerHTML=PL.map(p=>`<span class="chip" data-id="h-${p.id}"><i>?</i>${p.n}</span>`).join('');
+refresh();
+function geo6(){
+  const{w,h}=S6,vert=h>w*1.05,mn=Math.min(w,h);
+  const pos={};for(const p of PL){const[u,v]=LAY[p.id];pos[p.id]=[vert?v*w:u*w,vert?u*h:v*h,Math.max(8,mn*.05*p.s)]}
+  const sr=mn*.17;return{pos,vert,mn,ss:Math.max(15,mn*.05),sun:vert?[w/2,-sr*.35,sr]:[-sr*.35,h/2,sr]};
+}
+function say6(t,x){$('#f6title').textContent=t;$('#f6text').textContent=x}
+function burst(x,y,cols,n,sp,life=1){for(let i=0;i<n;i++){const a=Math.random()*TAU,v=sp*(.4+Math.random());L6.parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:life,c:cols[i%cols.length],r:2+Math.random()*3.5})}}
+function shake(){
+  if(L6.state!=='docked')return;
+  const id=L6.dock,G=geo6(),[px,py,pr]=G.pos[id];
+  L6.kick=1;L6.power=Math.min(1,L6.power+.11);
+  burst(px,py,FX[id],reduce?4:12,G.mn*.5,.9);
+  tone(70+Math.random()*40,0,.18,'square',.07);tone(140,0,.12,'triangle',.08);
+  if(L6.power>=1){
+    L6.power=0;L6.flash=2.4;
+    burst(px,py,['#FFC93C','#5BE38A','#3FA7F5','#FF5A1F','#ff8ad8'],reduce?20:70,G.mn*.9,1.6);
+    const first=award('h-'+id,pname(id)+' hacked!');
+    [523,659,784,1046].forEach((f,i)=>tone(f,i*.1,.3,'triangle',.12));
+    say6(pname(id)+(first?' is hacked!':' hacked again!'),'Secret unlocked: '+SECRET[id]);
+    if(!first)toast('Hacked again! You are a super hacker!');
+  }
+}
+$('#shake').addEventListener('click',()=>{ac();shake()});
+function flyTo(goal,tx,ty){
+  L6.goal=goal;L6.tx=tx;L6.ty=ty;L6.state='fly';L6.dock=null;L6.power=0;$('#shake').disabled=true;
+  if(goal)say6('Flying to '+pname(goal)+'...','Zoom! Hold on tight, Captain. Get ready to shake!');
+  else say6('Exploring space','Tap a planet to visit it, or keep flying around.');
+}
+$('#c6').addEventListener('pointerdown',e=>{
+  ac();const p=pt(S6.cv,e),G=geo6();let hit=null,bd=1e9;
+  for(const pl of PL){const[x,y,r]=G.pos[pl.id];const d=Math.hypot(p.x-x,p.y-y);if(d<Math.max(r*1.6,26)&&d<bd){bd=d;hit=pl.id}}
+  if(L6.state==='docked'&&hit===L6.dock){shake();return}
+  if(hit&&hit===L6.goal)return;
+  tone(300,0,.25,'sawtooth',.04);tone(600,.05,.3,'sine',.06);
+  if(hit)flyTo(hit,null,null);else flyTo(null,p.x,p.y);
+});
+const KEYS={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0],w:[0,-1],s:[0,1],a:[-1,0],d:[1,0]};
+addEventListener('keydown',e=>{if(cur!==6)return;if(KEYS[e.key]){L6.keys[e.key]=1;e.preventDefault()}else if(e.key===' '&&L6.state==='docked'){e.preventDefault();ac();shake()}});
+addEventListener('keyup',e=>{delete L6.keys[e.key]});
+function drawShip(ctx,x,y,a,s,thrust){
+  ctx.save();ctx.translate(x,y);ctx.rotate(a);
+  if(thrust>.05){const fl=s*(.5+.5*Math.random())*thrust;ctx.fillStyle='#ff7a1a';ctx.beginPath();ctx.moveTo(-s*.52,-s*.17);ctx.lineTo(-s*.55-fl*1.3,0);ctx.lineTo(-s*.52,s*.17);ctx.fill();ctx.fillStyle='#fff0a0';ctx.beginPath();ctx.moveTo(-s*.52,-s*.09);ctx.lineTo(-s*.55-fl*.7,0);ctx.lineTo(-s*.52,s*.09);ctx.fill()}
+  ctx.fillStyle='#ff5a5a';ctx.strokeStyle='#2b3170';ctx.lineWidth=1.5;
+  for(const sg of [-1,1]){ctx.beginPath();ctx.moveTo(-s*.15,sg*s*.2);ctx.lineTo(-s*.62,sg*s*.5);ctx.lineTo(-s*.52,sg*s*.1);ctx.closePath();ctx.fill();ctx.stroke()}
+  ctx.fillStyle='#f3f4ff';ctx.beginPath();ctx.moveTo(s*.7,0);ctx.quadraticCurveTo(s*.35,-s*.32,-s*.55,-s*.2);ctx.lineTo(-s*.55,s*.2);ctx.quadraticCurveTo(s*.35,s*.32,s*.7,0);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.fillStyle='#ff5a5a';ctx.beginPath();ctx.moveTo(s*.7,0);ctx.quadraticCurveTo(s*.55,-s*.17,s*.4,-s*.2);ctx.lineTo(s*.4,s*.2);ctx.quadraticCurveTo(s*.55,s*.17,s*.7,0);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.fillStyle='#3FA7F5';circle(ctx,s*.08,0,s*.12);ctx.fill();ctx.stroke();ctx.fillStyle='rgba(255,255,255,.8)';circle(ctx,s*.04,-s*.04,s*.04);ctx.fill();
+  ctx.restore();
+}
+function drawL6(dt,t){
+  const{ctx,w,h}=S6;ctx.clearRect(0,0,w,h);drawStars(S6,t);
+  const G=geo6(),ss=G.ss;
+  if(!L6.init){const[ex,ey,er]=G.pos.pearth;L6.x=ex+er+ss*1.6;L6.y=ey+er+ss;L6.init=true}
+  // keyboard steering
+  let kx=0,ky=0;for(const k in L6.keys){kx+=KEYS[k][0];ky+=KEYS[k][1]}
+  if(kx||ky){if(L6.state!=='fly'||L6.goal){L6.state='fly';L6.goal=null;L6.dock=null;L6.power=0;$('#shake').disabled=true;say6('Manual flying!','Steer with the arrow keys. Fly close to a planet to land next to it.')}L6.tx=L6.x+kx*90;L6.ty=L6.y+ky*90}
+  // movement
+  let moving=0;
+  if(L6.state==='fly'){
+    let gx=L6.tx,gy=L6.ty,stopR=4;
+    if(L6.goal){const[px,py,pr]=G.pos[L6.goal];gx=px;gy=py;stopR=pr+ss*1.3}
+    const dx=gx-L6.x,dy=gy-L6.y,d=Math.hypot(dx,dy)||1,maxSp=G.mn*.75*SPEED,sp=Math.min(maxSp,(d-stopR)*3+20);
+    const k=Math.min(1,dt*4);L6.vx+=(dx/d*sp-L6.vx)*k;L6.vy+=(dy/d*sp-L6.vy)*k;
+    L6.x+=L6.vx*dt;L6.y+=L6.vy*dt;moving=1;
+    // auto-dock when flying close to a planet with keys
+    if(!L6.goal&&(kx||ky)){for(const pl of PL){const[px,py,pr]=G.pos[pl.id];if(Math.hypot(L6.x-px,L6.y-py)<pr+ss*.9){L6.goal=pl.id;L6.keys={}}}}
+    if(L6.goal&&d<stopR+3){
+      L6.state='docked';L6.dock=L6.goal;L6.goal=null;L6.orbit=Math.atan2(L6.y-gy,L6.x-gx);L6.vx=L6.vy=0;L6.power=0;$('#shake').disabled=false;
+      const id=L6.dock,done=stars.has('h-'+id);
+      say6('You reached '+pname(id)+'!',done?'You already hacked this planet. Its secret: '+SECRET[id]+' Shake it again for fun!':'Tap the planet or the Shake button super fast. Fill up the hack power to unlock its secret!');
+      tone(660,0,.2);tone(880,.1,.25);
+    }else if(!L6.goal&&!(kx||ky)&&d<6){L6.state='free';L6.vx*=.5;L6.vy*=.5}
+  }else if(L6.state==='free'){L6.vx*=.9;L6.vy*=.9;L6.x+=L6.vx*dt;L6.y+=L6.vy*dt}
+  if(L6.state==='docked'){const[px,py,pr]=G.pos[L6.dock];L6.orbit+=dt*.9*SPEED;const rr=pr+ss*1.3;L6.x=px+Math.cos(L6.orbit)*rr;L6.y=py+Math.sin(L6.orbit)*rr}
+  L6.x=clamp(L6.x,ss*.6,w-ss*.6);L6.y=clamp(L6.y,ss*.6,h-ss*.6);
+  const spd=Math.hypot(L6.vx,L6.vy);
+  let ta=L6.state==='docked'?L6.orbit+Math.PI/2:(spd>8?Math.atan2(L6.vy,L6.vx):L6.ang);
+  let da=ta-L6.ang;while(da>Math.PI)da-=TAU;while(da<-Math.PI)da+=TAU;L6.ang+=da*Math.min(1,dt*8);
+  L6.thrust+=((moving&&spd>15?1:L6.state==='docked'?.35:0)-L6.thrust)*Math.min(1,dt*6);
+  if(L6.thrust>.3&&!reduce&&Math.random()<.7){const bx=L6.x-Math.cos(L6.ang)*ss*.6,by=L6.y-Math.sin(L6.ang)*ss*.6;L6.parts.push({x:bx,y:by,vx:-Math.cos(L6.ang)*40+(Math.random()-.5)*20,vy:-Math.sin(L6.ang)*40+(Math.random()-.5)*20,l:.5,c:Math.random()<.5?'#ff9a2a':'#ffd23f',r:1.5+Math.random()*2})}
+  // decay
+  if(L6.state==='docked')L6.power=Math.max(0,L6.power-dt*.07);
+  L6.kick=Math.max(0,L6.kick-dt*3);
+  // sun
+  const[sx,sy,sr]=G.sun;drawSun(ctx,sx,sy,sr,t);
+  // flight path dots between planets
+  ctx.setLineDash([2,10]);ctx.strokeStyle='rgba(185,182,224,.22)';ctx.lineWidth=2;ctx.beginPath();PL.forEach((pl,i)=>{const[x,y]=G.pos[pl.id];i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke();ctx.setLineDash([]);
+  // planets
+  const fs=Math.max(11,G.mn*.04);
+  for(const pl of PL){
+    let[x,y,r]=G.pos[pl.id];
+    if(L6.dock===pl.id){const amp=r*(.04+.22*L6.power+.25*L6.kick);x+=(Math.random()-.5)*amp*2;y+=(Math.random()-.5)*amp*2}
+    let dx=x-sx,dy=y-sy,l=Math.hypot(dx,dy)||1;drawPlanet(ctx,pl,x,y,r,dx/l,dy/l,t);
+    const hacked=stars.has('h-'+pl.id);
+    if(hacked){ctx.strokeStyle=`hsla(${(t*90)%360},90%,65%,.8)`;ctx.lineWidth=2;circle(ctx,x,y,r+5+Math.sin(t*3)*1.5);ctx.stroke()}
+    if(w>520||hacked||L6.goal===pl.id||L6.dock===pl.id)label(ctx,(hacked?'★ ':'')+pl.n,x,y+r+fs*.85+(pl.id==='saturn'?r*.3:0),fs,hacked?'#FFC93C':'#B9B6E0');
+  }
+  // tap marker
+  if(L6.state==='fly'&&!L6.goal&&L6.tx!=null&&!(kx||ky)){ctx.strokeStyle='rgba(255,201,60,.7)';ctx.lineWidth=2;circle(ctx,L6.tx,L6.ty,8+Math.sin(t*6)*3);ctx.stroke()}
+  if(L6.goal){const[x,y,r]=G.pos[L6.goal];ctx.strokeStyle='rgba(255,201,60,.8)';ctx.lineWidth=2.5;ctx.setLineDash([6,6]);ctx.lineDashOffset=-t*25;circle(ctx,x,y,r+10);ctx.stroke();ctx.setLineDash([])}
+  // hack ring
+  if(L6.state==='docked'){
+    const[x,y,r]=G.pos[L6.dock],rr=r+ss*2.3;
+    ctx.lineCap='round';ctx.lineWidth=6;ctx.strokeStyle='rgba(47,58,133,.8)';circle(ctx,x,y,rr);ctx.stroke();
+    if(L6.power>0){ctx.strokeStyle='#5BE38A';ctx.beginPath();ctx.arc(x,y,rr,-Math.PI/2,-Math.PI/2+TAU*L6.power);ctx.stroke()}
+    ctx.lineCap='butt';
+    let ly=y-rr-fs;if(ly<fs)ly=y+rr+fs*1.9;
+    label(ctx,L6.power>0?'HACKING '+Math.round(L6.power*100)+'%':'SHAKE ME!',x,ly,fs*1.05,L6.power>0?'#5BE38A':'#FFC93C');
+  }
+  // particles
+  for(const p of L6.parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.98;p.vy*=.98;p.l-=dt}
+  L6.parts=L6.parts.filter(p=>p.l>0);if(L6.parts.length>500)L6.parts.splice(0,L6.parts.length-500);
+  for(const p of L6.parts){ctx.globalAlpha=Math.min(1,p.l*1.5);ctx.fillStyle=p.c;circle(ctx,p.x,p.y,p.r);ctx.fill()}ctx.globalAlpha=1;
+  drawShip(ctx,L6.x,L6.y,L6.ang,ss,L6.thrust);
+  // hacked flash
+  if(L6.flash>0){L6.flash-=dt;const k=1-L6.flash/2.4;
+    if(L6.dock){const[x,y,r]=G.pos[L6.dock];for(let i=0;i<3;i++){const rr=r+(k*G.mn*.5)+i*14;ctx.strokeStyle=`hsla(${i*120+t*200},90%,65%,${Math.max(0,1-k)})`;ctx.lineWidth=4;circle(ctx,x,y,rr);ctx.stroke()}}
+    const sc=1+.08*Math.sin(t*12);ctx.save();ctx.translate(w/2,h*.14);ctx.scale(sc,sc);label(ctx,'PLANET HACKED!',0,0,Math.max(22,G.mn*.09),'#5BE38A');ctx.restore();}
+  $('#pow').style.width=(L6.state==='docked'?L6.power*100:0)+'%';
+}
+
+/* ---------- LEVEL 3 ---------- */
+const S3=setup($('#c3')),S3b=setup($('#c3b'));
+const PH=[
+  ['New Moon','The Moon is between the Earth and the Sun. Its bright side faces away from us, so the Moon is hiding!'],
+  ['Waxing Crescent','A thin smile of light appears. Crescent means a slim, curved shape. Waxing means it is growing.'],
+  ['First Quarter','We see half of the Moon lit up. People call it a half moon!'],
+  ['Waxing Gibbous','More than half is lit now. Gibbous means big and bulging. It is almost full!'],
+  ['Full Moon','Now the Earth is between the Sun and the Moon, so we can see the whole bright side. A big round Moon!'],
+  ['Waning Gibbous','The light is shrinking now. Waning means getting smaller.'],
+  ['Last Quarter','Half moon again! But this time the other half is lit.'],
+  ['Waning Crescent','A thin crescent, just before the Moon hides again. Then the whole trip starts over, about once a month.']
+];
+const L3={th:0,target:0,drag:false,idx:-1,geo:{}};
+function drawPhase(ctx,x,y,r,th){
+  ctx.fillStyle='#262b48';circle(ctx,x,y,r);ctx.fill();
+  const k=Math.cos(th),wax=(th%TAU)<Math.PI,ex=r*Math.abs(k);
+  const g=ctx.createRadialGradient(x-r*.3,y-r*.3,r*.1,x,y,r);g.addColorStop(0,'#fbfbff');g.addColorStop(1,'#cfd2e2');
+  ctx.fillStyle=g;ctx.beginPath();
+  if(wax){ctx.arc(x,y,r,-Math.PI/2,Math.PI/2,false);if(k>0)ctx.ellipse(x,y,ex,r,0,Math.PI/2,-Math.PI/2,true);else ctx.ellipse(x,y,ex,r,0,Math.PI/2,3*Math.PI/2,false)}
+  else{ctx.arc(x,y,r,Math.PI/2,3*Math.PI/2,false);if(k>0)ctx.ellipse(x,y,ex,r,0,3*Math.PI/2,Math.PI/2,true);else ctx.ellipse(x,y,ex,r,0,-Math.PI/2,Math.PI/2,false)}
+  ctx.closePath();ctx.fill();
+  ctx.save();circle(ctx,x,y,r);ctx.clip();ctx.fillStyle='rgba(120,125,150,.28)';for(const[cx,cy,cr]of CRATERS){circle(ctx,x+cx*r,y+cy*r,cr*r);ctx.fill()}ctx.restore();
+  ctx.strokeStyle='rgba(218,221,235,.25)';ctx.lineWidth=1.5;circle(ctx,x,y,r);ctx.stroke();
+}
+function drawL3(dt,t){
+  const{ctx,w,h}=S3;ctx.clearRect(0,0,w,h);drawStars(S3,t);
+  const mn=Math.min(w,h);
+  // sunlight
+  const sw=Math.max(26,w*.08);
+  let g=ctx.createLinearGradient(0,0,sw*2.4,0);g.addColorStop(0,'rgba(255,201,60,.95)');g.addColorStop(.35,'rgba(255,201,60,.35)');g.addColorStop(1,'rgba(255,201,60,0)');ctx.fillStyle=g;ctx.fillRect(0,0,sw*2.4,h);
+  ctx.strokeStyle='rgba(255,215,110,.55)';ctx.fillStyle='rgba(255,215,110,.7)';ctx.lineWidth=2;
+  const ex=w*.6,ey=h/2,Ro=Math.min(w*.3,h*.36);
+  for(let i=0;i<5;i++){const yy=h*(.12+i*.19),off=((t*30*SPEED)%40);const x0=sw*1.2+off-40,x1=ex-Ro-mn*.08;if(x1<=x0+10)continue;ctx.setLineDash([10,10]);ctx.beginPath();ctx.moveTo(sw*1.1,yy);ctx.lineTo(x1,yy);ctx.stroke();ctx.setLineDash([]);ctx.beginPath();ctx.moveTo(x1+8,yy);ctx.lineTo(x1-4,yy-6);ctx.lineTo(x1-4,yy+6);ctx.fill()}
+  ctx.save();ctx.translate(sw*.55,h/2);ctx.rotate(-Math.PI/2);label(ctx,'Sunlight',0,0,Math.max(13,mn*.05),'#3a2300');ctx.restore();
+  // orbit
+  ctx.setLineDash([3,8]);ctx.strokeStyle='rgba(185,182,224,.4)';ctx.lineWidth=1.5;circle(ctx,ex,ey,Ro);ctx.stroke();ctx.setLineDash([]);
+  // direction arrow
+  ctx.strokeStyle='rgba(185,182,224,.6)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(ex,ey,Ro+14,Math.PI*.15,Math.PI*.35);ctx.stroke();
+  const aa=Math.PI*.15,ax=ex+Math.cos(aa)*(Ro+14),ay=ey+Math.sin(aa)*(Ro+14);ctx.fillStyle='rgba(185,182,224,.8)';ctx.beginPath();ctx.moveTo(ax+7,ay-6);ctx.lineTo(ax-5,ay-4);ctx.lineTo(ax+3,ay+7);ctx.fill();
+  const er=mn*.1;drawEarth(ctx,ex,ey,er,1,0,t*.1);
+  label(ctx,'Earth',ex,ey+er+16,Math.max(13,mn*.045),'#7fd0ff');
+  // moon
+  if(!L3.drag){let d=L3.target-L3.th;L3.th+=d*Math.min(1,dt*3*SPEED+.01)}
+  const th=((L3.th%TAU)+TAU)%TAU;
+  const mx=ex-Ro*Math.cos(th),my=ey+Ro*Math.sin(th),mr=mn*.045;
+  drawMoon(ctx,mx,my,mr,1,0);
+  ctx.strokeStyle='#FFC93C';ctx.lineWidth=2.5;ctx.setLineDash([5,5]);ctx.lineDashOffset=-t*20;circle(ctx,mx,my,mr+7);ctx.stroke();ctx.setLineDash([]);
+  label(ctx,'Moon',mx,my-mr-14,Math.max(12,mn*.04),'#DADDEB');
+  L3.geo={ex,ey,Ro,mx,my,mr};
+  // phase view
+  const b=S3b;b.ctx.clearRect(0,0,b.w,b.h);drawStars(b,t);drawPhase(b.ctx,b.w/2,b.h/2,Math.min(b.w,b.h)*.36,th);
+  const idx=Math.round(th/(TAU/8))%8;
+  if(idx!==L3.idx){L3.idx=idx;$('#f3title').textContent=PH[idx][0];$('#f3text').textContent=PH[idx][1];if(idx%2===0&&Math.abs(th-idx*TAU/8)<.35||idx===0&&th>TAU-.35){}}
+  // award when close to a main phase
+  for(const m of [0,2,4,6]){const target=m*TAU/8;let diff=Math.abs(th-target);diff=Math.min(diff,TAU-diff);if(diff<.18)award('ph'+m,PH[m][0])}
+}
+const c3=$('#c3');
+c3.addEventListener('pointerdown',e=>{ac();const p=pt(c3,e),G=L3.geo;if(Math.hypot(p.x-G.mx,p.y-G.my)<Math.max(34,G.mr*2)||Math.abs(Math.hypot(p.x-G.ex,p.y-G.ey)-G.Ro)<30){L3.drag=true;c3.setPointerCapture(e.pointerId);moveMoon(p)}});
+function moveMoon(p){const G=L3.geo;let a=Math.atan2(p.y-G.ey,-(p.x-G.ex));if(a<0)a+=TAU;const cur=((L3.th%TAU)+TAU)%TAU;let d=a-cur;if(d>Math.PI)d-=TAU;if(d<-Math.PI)d+=TAU;L3.th+=d;L3.target=L3.th}
+c3.addEventListener('pointermove',e=>{if(L3.drag)moveMoon(pt(c3,e))});
+const end3=()=>{L3.drag=false};c3.addEventListener('pointerup',end3);c3.addEventListener('pointercancel',end3);
+$('#nextnight').addEventListener('click',()=>{ac();boop();const step=TAU/8;L3.target=(Math.round(L3.target/step)+1)*step});
+
+/* ---------- LEVEL 4: quiz ---------- */
+const QS=[
+  ['What is the Sun?',['A giant star','A planet','A big light bulb']],
+  ['What do we call magma when it comes out of a volcano?',['Lava','Snow','Sand']],
+  ['Why does the Moon shine?',['Sunlight bounces off it','It has lamps inside','It is on fire']],
+  ['What makes day and night?',['The Earth spinning around','The Sun switching off','Big clouds']],
+  ['Which layer is at the very center of the Earth?',['The inner core','The crust','The mantle']],
+  ['How long does the Earth take to go all the way around the Sun?',['One year','One day','One hour']],
+  ['What is the mantle made of?',['Super hot rock that slowly flows','Ice cream','Ocean water']],
+  ['Which is the biggest planet?',['Jupiter','Mars','Mercury']],
+  ['How many planets travel around the Sun?',['8','3','20']]
+];
+const Q={i:0,res:[],tried:false};
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function renderQ(){
+  const box=$('#qcard');box.classList.remove('cert');
+  if(Q.i>=QS.length){return renderCert()}
+  const[q,opts]=QS[Q.i];Q.tried=false;
+  box.innerHTML=`<div class="qtop"><p class="eyebrow">Level 5 · Question ${Q.i+1} of ${QS.length}</p><div class="dots">${QS.map((_,k)=>`<span class="${k===Q.i?'now':''} ${Q.res[k]===true?'right':Q.res[k]===false?'wrong':''}"></span>`).join('')}</div></div>
+  <h2 id="f4">${q}</h2><div class="answers">${shuffle(opts).map(o=>`<button class="ans" data-ok="${o===opts[0]?1:0}">${o}</button>`).join('')}</div>
+  <div class="row" style="align-items:center;justify-content:space-between"><p class="feedback" id="fb" aria-live="polite"></p>
+  ${canSpeak?'<button class="btn" id="readq"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M4 9h4l5-4v14l-5-4H4z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M16 9a4 4 0 010 6"/></svg>Read it to me</button>':''}</div>`;
+  if(canSpeak)$('#readq').onclick=()=>speak(q+' '+$$('.ans').map(b=>b.textContent).join('? or, ')+'?');
+  $$('.ans').forEach(b=>b.onclick=()=>{
+    ac();if(b.classList.contains('right'))return;
+    if(b.dataset.ok==='1'){
+      b.classList.add('right');if(Q.res[Q.i]===undefined)Q.res[Q.i]=true;
+      $('#fb').textContent=Q.res[Q.i]?'Yes! You got it!':'That\'s right!';$('#fb').style.color='var(--ok)';
+      if(Q.res[Q.i])award('q'+Q.i,'Great answer!');else ding();
+      $$('.ans').forEach(x=>x.disabled=true);
+      setTimeout(()=>{Q.i++;renderQ()},1300);
+    }else{
+      b.classList.add('wrong');b.disabled=true;Q.res[Q.i]=false;buzz();
+      $('#fb').textContent='Not quite. Try another one!';$('#fb').style.color='var(--no)';
+    }
+  });
+}
+function renderCert(){
+  award('_quiz');
+  const right=Q.res.filter(Boolean).length,n=[...stars].filter(s=>!s.startsWith('_')).length;
+  const box=$('#qcard');box.classList.add('cert');
+  box.innerHTML=`<svg class="medal" viewBox="0 0 120 120" aria-hidden="true"><path d="M40 4h16l8 30H48zM64 4h16l-8 30H56z" fill="#3FA7F5"/><circle cx="60" cy="72" r="40" fill="#FFC93C" stroke="#b5520f" stroke-width="4"/><circle cx="60" cy="72" r="30" fill="none" stroke="#fff1b8" stroke-width="2" stroke-dasharray="4 5"/><path fill="#fff" stroke="#b5520f" stroke-width="2" d="M60 52l6 12.4 13.6 1.9-9.8 9.5 2.3 13.4L60 82.9l-12.1 6.3 2.3-13.4-9.8-9.5L54 64.4z"/></svg>
+  <p class="eyebrow">Mission complete</p><h2 id="f4">Super Space Explorer!</h2>
+  <p class="fact" style="min-height:0;max-width:40ch">You answered ${right} of ${QS.length} questions right on the first try. You have ${n} of ${TOTAL} stars.${n<TOTAL?' Go back to the other levels to find the missing stars!':' You found every star in the universe of this game. Amazing!'}</p>
+  <div class="row" style="justify-content:center"><button class="btn primary" id="again">Play the quiz again</button><button class="btn" id="reset">Start the whole game over</button></div>`;
+  ding();setTimeout(()=>tone(1568,0,.5),250);
+  $('#again').onclick=()=>{Q.i=0;Q.res=[];renderQ()};
+  $('#reset').onclick=()=>{stars=new Set();save();refresh();Q.i=0;Q.res=[];renderQ();toast('New game! Good luck!')};
+}
+renderQ();
+
+/* ---------- tabs + loop ---------- */
+let cur=1;
+function go(lv){cur=lv;$$('.lvbtn').forEach(b=>b.setAttribute('aria-selected',String(+b.dataset.lv===lv)));for(let i=1;i<=6;i++)$('#lv'+i).hidden=i!==lv;if(canSpeak)try{speechSynthesis.cancel()}catch(e){}}
+$$('.lvbtn').forEach(b=>b.addEventListener('click',()=>{ac();boop();go(+b.dataset.lv)}));
+refresh();
+let last=performance.now(),T=0;
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;
+  if(cur===1)drawL1(dt,T);else if(cur===2)drawL2(dt,T);else if(cur===3)drawL3(dt,T);else if(cur===5)drawL5(dt,T);else if(cur===6)drawL6(dt,T);
+  requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+})();
+</script>
+<link rel="stylesheet" href="mobile.css">
+<script src="mobile.js"></script>
+</body>
+</html>

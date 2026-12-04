@@ -1,0 +1,11 @@
+/* Self-hosted fonts so every game works offline. All fonts are under the SIL Open Font License. */
+@font-face{font-family:'Andika';font-style:normal;font-weight:400;font-display:swap;src:url(../fonts/andika-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Andika';font-style:normal;font-weight:700;font-display:swap;src:url(../fonts/andika-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Lilita One';font-style:normal;font-weight:400;font-display:swap;src:url(../fonts/lilita-one-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Bungee';font-style:normal;font-weight:400;font-display:swap;src:url(../fonts/bungee-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Titan One';font-style:normal;font-weight:400;font-display:swap;src:url(../fonts/titan-one-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Russo One';font-style:normal;font-weight:400;font-display:swap;src:url(../fonts/russo-one-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'B612 Mono';font-style:normal;font-weight:400;font-display:swap;src:url(../fonts/b612-mono-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'B612 Mono';font-style:normal;font-weight:700;font-display:swap;src:url(../fonts/b612-mono-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Baloo Bhaijaan 2';font-style:normal;font-weight:400;font-display:swap;src:url(../fonts/baloo-bhaijaan-2-arabic-400-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
+@font-face{font-family:'Baloo Bhaijaan 2';font-style:normal;font-weight:700;font-display:swap;src:url(../fonts/baloo-bhaijaan-2-arabic-700-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
