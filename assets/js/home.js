@@ -100,6 +100,11 @@ async function share(){const url=C.SITE_URL,title=t('appName'),text=t('shareText
 async function copyLink(){const url=C.SITE_URL;try{await navigator.clipboard.writeText(url)}catch(e){const i=$('#share-url');i.focus();i.select();try{document.execCommand('copy')}catch(_){}}tick();const b=$('#share-copy');if(b.closest('dialog[open]')){b.textContent=t('linkCopied');setTimeout(()=>{b.textContent=t('copyLink')},1800)}else toast(t('linkCopied'))}
 $('#share-btn').addEventListener('click',share);$('#me-share').addEventListener('click',share);$('#share-copy').addEventListener('click',copyLink);
 $('#me-av').addEventListener('click',()=>{closeDlg('#dlg-me');openEdit()});
+/* change your name in My profile */
+function nameEdit(on){$('#me-namebox').hidden=on;$('#me-nameform').hidden=!on;if(on){$('#me-name-in').value=$('#me-name').textContent;setTimeout(()=>{const i=$('#me-name-in');i.focus();i.select()},30)}}
+$('#me-rename').addEventListener('click',()=>nameEdit(true));
+$('#me-nameform').addEventListener('submit',async e=>{e.preventDefault();const v=$('#me-name-in').value.trim().slice(0,20);if(!v){$('#me-name-in').focus();return}const p=await K.profile();if(p)await K.updateProfile(p.id,{name:v});$('#me-name').textContent=v;nameEdit(false);yay();renderAll()});
+$('#dlg-me').addEventListener('close',()=>nameEdit(false));
 $('#me-switch').addEventListener('click',()=>{closeDlg('#dlg-me');openWho()});
 $('#wallet').addEventListener('click',()=>document.querySelector('.shop').scrollIntoView({behavior:'smooth'}));
 $('#who-add').addEventListener('click',()=>openNew(false));

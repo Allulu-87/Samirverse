@@ -102,10 +102,14 @@
 <dialog id="dlg-me" class="dlg prof">
   <div class="me-head">
     <button type="button" class="me-av" id="me-av" data-i18n-label="changeLook" aria-label="Change my look"><span id="me-av-img"></span><span class="av-edit" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M4 17.5V20h2.5L17 9.5 14.5 7zM19.7 6.8a1 1 0 000-1.4l-1.1-1.1a1 1 0 00-1.4 0l-1.2 1.2 2.5 2.5z" fill="#2b2250"/></svg></span></button>
-    <div class="me-who"><p class="eyebrow" data-i18n="myProfile">My profile</p><h2 class="h2" id="me-name"></h2><p class="me-coins" id="me-coins"></p></div>
+    <div class="me-who"><p class="eyebrow" data-i18n="myProfile">My profile</p>
+      <div class="me-namebox" id="me-namebox"><h2 class="h2" id="me-name"></h2><button type="button" class="me-edit" id="me-rename" data-i18n-label="changeName" aria-label="Change my name"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17.5V20h2.5L17 9.5 14.5 7zM19.7 6.8a1 1 0 000-1.4l-1.1-1.1a1 1 0 00-1.4 0l-1.2 1.2 2.5 2.5z" fill="currentColor"/></svg></button></div>
+      <form class="me-nameform" id="me-nameform" hidden><input class="input" id="me-name-in" maxlength="20" autocomplete="off" data-i18n-label="yourName" aria-label="What's your name?"><button class="btn sun small" type="submit" data-i18n="save">Save</button></form>
+      <p class="me-coins" id="me-coins"></p></div>
   </div>
   <div id="me-settings"></div>
-  <div class="row"><button class="btn sun" type="button" data-close data-i18n="done">Done</button><button class="btn ghost" type="button" id="me-switch" data-i18n="switchPlayer">Switch player</button><button class="btn ghost" type="button" id="me-share"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3" fill="currentColor"/><circle cx="6" cy="12" r="3" fill="currentColor"/><circle cx="18" cy="19" r="3" fill="currentColor"/><path d="M8.6 10.7l6.8-4M8.6 13.3l6.8 4" stroke="currentColor" stroke-width="2.2"/></svg><span data-i18n="shareTitle">Share Samirverse</span></button></div>
+  <div class="row"><button class="btn ghost" type="button" id="me-switch" data-i18n="switchPlayer">Switch player</button><button class="btn ghost" type="button" id="me-share"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3" fill="currentColor"/><circle cx="6" cy="12" r="3" fill="currentColor"/><circle cx="18" cy="19" r="3" fill="currentColor"/><path d="M8.6 10.7l6.8-4M8.6 13.3l6.8 4" stroke="currentColor" stroke-width="2.2"/></svg><span data-i18n="shareTitle">Share Samirverse</span></button></div>
+  <button class="btn sun big me-done" type="button" data-close data-i18n="done">Done</button>
 </dialog>
 
 <!-- Share (for computers without a share menu) -->

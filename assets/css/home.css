@@ -218,3 +218,16 @@ select.input{font-family:inherit;font-weight:700}
 .share-row{flex-wrap:wrap}
 @media (max-width:360px){.sharebtn{width:42px;height:42px}}
 @media (max-width:400px){.logo span{display:none}}
+
+/* my profile: name editing and the Done button on its own line */
+.me-namebox{display:flex;align-items:center;gap:8px}
+.me-edit{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:50%;border:2px solid var(--line);background:var(--card);color:var(--ink);flex:none}
+.me-edit svg{width:18px;height:18px}
+.me-nameform{display:flex;gap:8px;align-items:center;margin:4px 0}
+.me-nameform .input{flex:1 1 auto;min-width:0;width:auto}
+.me-done{display:flex;justify-content:center;width:100%;margin-top:12px}
+.me-who{flex:1 1 auto;min-width:0}
+.me-nameform{width:100%}
+.me-nameform .input{width:100%!important;min-width:0;flex:1 1 0;font-size:1.1rem;padding-block:8px}
+.me-nameform .btn{flex:none}
+#me-name{overflow-wrap:anywhere}
