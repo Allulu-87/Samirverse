@@ -322,12 +322,15 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
    Each page view on the live site is counted once, by page: "/" is the home page, "/games/fire-rescue/" a game.
    The home page reads the counts back to show "Played … times worldwide". Nothing about the player is sent. */
 const GC='https://samirverse.goatcounter.com';
+/* counting started in December 2026; asking 'since' that date also skips GoatCounter's stale cached answer for the plain address */
+const GC_START='2026-12-01';
 function gcPath(){let p=location.pathname;const base=new URL(ROOT,location.href).pathname;if(p.startsWith(base))p='/'+p.slice(base.length);p=p.replace(/index\.html$/,'');return p||'/'}
 function liveSite(){try{return !!CAT.SITE_URL&&location.origin===new URL(CAT.SITE_URL).origin}catch(e){return false}}
 function countVisit(){if(!liveSite()||!navigator.onLine)return;try{const q='p='+encodeURIComponent(gcPath())+'&t='+encodeURIComponent(document.title)+'&r='+encodeURIComponent(document.referrer||'')+'&s='+encodeURIComponent(screen.width+','+screen.height+','+(window.devicePixelRatio||1))+'&rnd='+Math.random().toString(36).slice(2);const i=new Image();i.referrerPolicy='no-referrer-when-downgrade';i.src=GC+'/count?'+q}catch(e){}}
+try{if(localStorage.getItem('kg-wc-v')!=='2'){Object.keys(localStorage).filter(k=>k.startsWith('kg-wc')).forEach(k=>localStorage.removeItem(k));localStorage.setItem('kg-wc-v','2')}}catch(e){}
 async function worldCount(path,fresh=true){const key='kg-wc:'+path,cached=LS.get(key,null);if(!fresh||!navigator.onLine||!WEB)return cached;
   const at=LS.get('kg-wc-at:'+path,0);if(cached!=null&&Date.now()-at<15*60000)return cached;LS.set('kg-wc-at:'+path,Date.now());
-  try{const r=await fetch(GC+'/counter/'+(path==='TOTAL'?'TOTAL':encodeURIComponent(path))+'.json',{cache:'no-store'});
+  try{const r=await fetch(GC+'/counter/'+(path==='TOTAL'?'TOTAL':encodeURIComponent(path))+'.json?start='+GC_START,{cache:'no-store'});
     if(r.status===404){LS.set(key,0);return 0}if(!r.ok)return cached;const j=await r.json();const n=parseInt(String(j.count==null?'':j.count).replace(/\D/g,''),10);if(isNaN(n))return cached;LS.set(key,n);return n}catch(e){return cached}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',countVisit,{once:true});else countVisit();
 
