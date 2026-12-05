@@ -1,0 +1,192 @@
+/* Space Quest in Arabic. Used only when the player's language is Arabic (see KidsSDK.i18n). */
+window.KidsSDK && KidsSDK.i18n({
+  map: {
+    // top of the page and level tabs
+    "Samir's Space Quest": 'سمير في رحلة الفضاء',
+    'Explore the Sun, the Moon, the planets and the lava inside Earth. Collect every star!': 'استكشف الشمس والقمر والكواكب والحمم داخل الأرض. اجمع كل النجوم!',
+    'Turn sound off': 'أطفئ الصوت',
+    'Turn sound on': 'شغّل الصوت',
+    'Sound on/off': 'تشغيل الصوت وإيقافه',
+    'Levels': 'المستويات',
+    'Space Family': 'عائلة الفضاء', 'Sun, Earth, Moon': 'الشمس والأرض والقمر',
+    'Solar System': 'المجموعة الشمسية', 'Meet 8 planets': 'تعرّف على 8 كواكب',
+    'Inside Earth': 'داخل الأرض', 'Dig to the lava': 'احفر حتى الحمم',
+    'Moon Shapes': 'أشكال القمر', 'Why it changes': 'لماذا يتغيّر',
+    'Space Quiz': 'اختبار الفضاء', 'Test yourself': 'اختبر نفسك',
+    'Spaceship': 'سفينة الفضاء', 'Fly & hack planets': 'طِر واخترق الكواكب',
+    'Read it to me': 'اقرأها لي',
+    'Another fact': 'معلومة أخرى',
+
+    // level 1
+    'Tap the Sun, the Earth or the Moon!': 'اضغط على الشمس أو الأرض أو القمر!',
+    'Level 1 · Space Family': 'المستوى 1 · عائلة الفضاء',
+    'Who lives in our sky?': 'من يعيش في سمائنا؟',
+    'The Earth goes around the Sun, and the Moon goes around the Earth. Tap one of them in the picture to meet it.':
+      'الأرض تدور حول الشمس، والقمر يدور حول الأرض. اضغط على واحد منها في الصورة لتتعرّف عليه.',
+    'The Sun with the Earth going around it, and the Moon going around the Earth': 'الشمس والأرض تدور حولها، والقمر يدور حول الأرض',
+    'The Sun in the middle, the Earth going around it, and the Moon going around the Earth': 'الشمس في الوسط، والأرض تدور حولها، والقمر يدور حول الأرض',
+    'Sun': 'الشمس', 'Earth': 'الأرض', 'Moon': 'القمر',
+    'The Sun': 'الشمس', 'The Earth': 'الأرض', 'The Moon': 'القمر',
+    'The Sun is a star! It is a giant ball of super hot, glowing gas.': 'الشمس نجم! إنها كرة عملاقة من الغاز الساخن جدًا والمتوهج.',
+    'The Sun is so big that more than one million Earths could fit inside it.': 'الشمس كبيرة جدًا، حتى إن أكثر من مليون أرض يمكن أن تتسع داخلها.',
+    'Sunlight takes about 8 minutes to travel all the way to Earth.': 'ضوء الشمس يحتاج حوالي 8 دقائق ليصل إلى الأرض.',
+    'The Sun gives us light and warmth. Never look straight at it, because it can hurt your eyes!': 'الشمس تعطينا الضوء والدفء. لا تنظر إليها مباشرة أبدًا، لأنها قد تؤذي عينيك!',
+    'Earth is our home. It is the third planet from the Sun.': 'الأرض هي بيتنا. إنها الكوكب الثالث من الشمس.',
+    'Earth spins around once every day. The side facing the Sun has daytime, and the other side has night.': 'الأرض تدور حول نفسها مرة كل يوم. الجهة المقابلة للشمس يكون فيها نهار، والجهة الأخرى يكون فيها ليل.',
+    'Earth takes one whole year, 365 days, to travel all the way around the Sun.': 'الأرض تحتاج سنة كاملة، 365 يومًا، لتدور دورة كاملة حول الشمس.',
+    'Most of Earth is covered in water. That is why it looks blue from space!': 'معظم الأرض مغطى بالماء. لهذا تبدو زرقاء من الفضاء!',
+    'The Moon travels around the Earth. One trip takes about a month.': 'القمر يدور حول الأرض. الدورة الواحدة تستغرق حوالي شهر.',
+    'The Moon has no light of its own. It shines because sunlight bounces off it.': 'القمر ليس له ضوء خاص به. إنه يلمع لأن ضوء الشمس ينعكس عنه.',
+    'Astronauts first walked on the Moon in 1969.': 'مشى رواد الفضاء على القمر لأول مرة في عام 1969.',
+    "There is no wind on the Moon, so the astronauts' footprints are still there!": 'لا توجد رياح على القمر، لذلك ما زالت آثار أقدام رواد الفضاء هناك!',
+
+    // level 2
+    'Tap each planet to meet it!': 'اضغط على كل كوكب لتتعرّف عليه!',
+    'Level 2 · Solar System': 'المستوى 2 · المجموعة الشمسية',
+    "The Sun's big family": 'عائلة الشمس الكبيرة',
+    'Eight planets travel around the Sun, and Earth is one of them! A trick to remember their order: My Very Excellent Mother Just Served Us Nachos.':
+      'ثمانية كواكب تدور حول الشمس، والأرض واحدة منها! بالترتيب: عطارد، الزهرة، الأرض، المريخ، المشتري، زحل، أورانوس، نبتون.',
+    'The Sun in the middle with eight planets travelling around it': 'الشمس في الوسط وثمانية كواكب تدور حولها',
+    'Play': 'تشغيل', 'Pause': 'إيقاف مؤقت',
+    'The planets are drawn much closer together than they really are, so they fit on the screen.': 'رسمنا الكواكب أقرب بكثير مما هي في الحقيقة، لكي تتسع على الشاشة.',
+    'The Sun sits in the middle. Its gravity pulls on all the planets and keeps them going around and around, so they never fly away.':
+      'الشمس في الوسط. جاذبيتها تشد كل الكواكب وتبقيها تدور وتدور، فلا تطير بعيدًا أبدًا.',
+    'Mercury': 'عطارد', 'Venus': 'الزهرة', 'Mars': 'المريخ', 'Jupiter': 'المشتري', 'Saturn': 'زحل', 'Uranus': 'أورانوس', 'Neptune': 'نبتون',
+    'Mercury is the closest planet to the Sun, and the smallest. A year on Mercury lasts only 88 days!': 'عطارد هو أقرب كوكب إلى الشمس، وأصغر كوكب. السنة على عطارد تستمر 88 يومًا فقط!',
+    'Venus is the hottest planet, even hotter than Mercury, because its thick clouds trap the heat like a blanket. It is the brightest planet in our night sky.':
+      'الزهرة أكثر الكواكب حرارة، أحرّ حتى من عطارد، لأن غيومها الكثيفة تحبس الحرارة مثل البطانية. وهي ألمع كوكب في سماء الليل.',
+    'Earth is our home! It is the only planet we know that has living things, like plants, animals and you.': 'الأرض بيتنا! إنها الكوكب الوحيد الذي نعرفه فيه كائنات حية، مثل النباتات والحيوانات وأنت.',
+    'Mars is the Red Planet. Its dust is rusty red. Robot explorers called rovers are driving around on Mars right now!': 'المريخ هو الكوكب الأحمر. غباره أحمر مثل الصدأ. وهناك روبوتات مستكشفة تتجول على المريخ الآن!',
+    'Jupiter is the biggest planet. More than 1,000 Earths could fit inside it! Its Great Red Spot is a giant storm bigger than the whole Earth.':
+      'المشتري هو أكبر كوكب. أكثر من 1000 أرض يمكن أن تتسع داخله! والبقعة الحمراء الكبيرة فيه عاصفة عملاقة أكبر من الأرض كلها.',
+    'Saturn is famous for its beautiful rings. They are made of billions of chunks of ice and rock, some as small as sand and some as big as a house.':
+      'زحل مشهور بحلقاته الجميلة. إنها مصنوعة من مليارات القطع من الجليد والصخور، بعضها صغير مثل الرمل وبعضها كبير مثل البيت.',
+    'Uranus is an ice giant that spins on its side, like a ball rolling around the Sun.': 'أورانوس عملاق جليدي يدور على جنبه، مثل كرة تتدحرج حول الشمس.',
+    'Neptune is the farthest planet from the Sun. It is very cold and dark, and it has the fastest winds in the whole solar system!':
+      'نبتون أبعد كوكب عن الشمس. إنه بارد ومظلم جدًا، وفيه أسرع رياح في المجموعة الشمسية كلها!',
+
+    // level 3
+    'Depth': 'العمق', 'Temperature': 'الحرارة',
+    'Drag the drill down, or tap a layer. Tap the volcano too!': 'اسحب المثقاب إلى الأسفل، أو اضغط على طبقة. واضغط على البركان أيضًا!',
+    'Level 3 · Journey to the center': 'المستوى 3 · رحلة إلى المركز',
+    'The Earth cut in half, showing the crust, the lava-hot mantle, the liquid outer core and the solid inner core':
+      'الأرض مقطوعة نصفين، وتظهر القشرة، والوشاح الساخن، واللب الخارجي السائل، واللب الداخلي الصلب',
+    'Ready to dig?': 'مستعد للحفر؟',
+    "If we cut the Earth in half like an apple, we could see its layers. Let's drill 6,371 km down to the very middle!":
+      'لو قطعنا الأرض نصفين مثل التفاحة، لرأينا طبقاتها. هيا نحفر 6371 كم إلى المركز تمامًا!',
+    'Dig deeper ↓': 'احفر أعمق ↓', 'Go up ↑': 'اصعد ↑', 'Make it erupt!': 'اجعله يثور!',
+    'Crust': 'القشرة', 'Mantle': 'الوشاح', 'Outer core': 'اللب الخارجي', 'Inner core': 'اللب الداخلي', 'Volcano': 'البركان',
+    'The crust is drawn thicker than it really is, so you can see it.': 'رسمنا القشرة أسمك مما هي في الحقيقة، لكي تراها.',
+    'The Crust': 'القشرة',
+    'This is the rocky skin we live on. Compared to the whole Earth, it is thinner than the skin on an apple! Under the ocean it is only about 5 km thick.':
+      'هذه هي الطبقة الصخرية التي نعيش عليها. مقارنة بالأرض كلها، هي أرقّ من قشرة التفاحة! وتحت المحيط سُمكها حوالي 5 كم فقط.',
+    'The Mantle': 'الوشاح',
+    'Super hot rock! It is so hot that it slowly moves and swirls, like thick, sticky toffee. In some places the rock melts into magma. When magma comes out of a volcano, we call it lava!':
+      'صخور ساخنة جدًا! إنها ساخنة لدرجة أنها تتحرك وتدور ببطء، مثل حلوى التوفي اللزجة. في بعض الأماكن تذوب الصخور وتصبح صهارة. وعندما تخرج الصهارة من البركان نسمّيها حممًا!',
+    'The Outer Core': 'اللب الخارجي',
+    'A giant sea of liquid metal, mostly iron. As it swirls around, it turns the whole Earth into a magnet. That is why a compass points north!':
+      'بحر عملاق من المعدن السائل، معظمه حديد. وعندما يدور، يجعل الأرض كلها مغناطيسًا. لهذا تشير البوصلة إلى الشمال!',
+    'The Inner Core': 'اللب الداخلي',
+    'A solid ball of iron at the very center. It is about as hot as the surface of the Sun! It stays solid because all the rock above squeezes it so hard.':
+      'كرة صلبة من الحديد في المركز تمامًا. حرارتها تقريبًا مثل حرارة سطح الشمس! وتبقى صلبة لأن كل الصخور فوقها تضغطها بقوة كبيرة.',
+    'Volcano!': 'بركان!',
+    'Magma pushes up from deep inside and bursts out as lava. Lava can be hotter than 1,000 °C. When it cools down, it turns into brand new rock!':
+      'الصهارة تندفع من أعماق الأرض وتنفجر خارجة حممًا. حرارة الحمم قد تزيد على 1000 درجة. وعندما تبرد، تتحول إلى صخور جديدة!',
+
+    // level 4
+    'Drag the Moon around the Earth': 'اسحب القمر حول الأرض',
+    'What you see<br>from Earth': 'ما تراه<br>من الأرض',
+    'Level 4 · Moon Shapes': 'المستوى 4 · أشكال القمر',
+    'Looking down from space: sunlight comes from the left, the Moon travels around the Earth': 'منظر من الفضاء: ضوء الشمس يأتي من اليسار، والقمر يدور حول الأرض',
+    'The shape of the Moon as seen from Earth': 'شكل القمر كما نراه من الأرض',
+    "The Moon doesn't make its own light. The Sun always lights up half of it. Move the Moon and watch its shape change!":
+      'القمر لا يصنع ضوءه بنفسه. الشمس تضيء نصفه دائمًا. حرّك القمر وشاهد شكله يتغيّر!',
+    'Next week ↻': 'الأسبوع التالي ↻',
+    'Find all four main shapes:': 'ابحث عن الأشكال الأربعة الرئيسية:',
+    'New Moon': 'المحاق', 'First half': 'النصف الأول', 'Full Moon': 'البدر', 'Last half': 'النصف الأخير',
+    'Sunlight': 'ضوء الشمس',
+    'The Moon is between the Earth and the Sun. Its bright side faces away from us, so the Moon is hiding!': 'القمر بين الأرض والشمس. جهته المضيئة بعيدة عنّا، لذلك القمر مختبئ!',
+    'Waxing Crescent': 'الهلال المتزايد',
+    'A thin smile of light appears. Crescent means a slim, curved shape. Waxing means it is growing.': 'تظهر ابتسامة رفيعة من الضوء. الهلال شكل رفيع ومنحنٍ. ومتزايد يعني أنه يكبر.',
+    'First Quarter': 'التربيع الأول',
+    'We see half of the Moon lit up. People call it a half moon!': 'نرى نصف القمر مضيئًا. الناس يسمّونه نصف قمر!',
+    'Waxing Gibbous': 'الأحدب المتزايد',
+    'More than half is lit now. Gibbous means big and bulging. It is almost full!': 'أكثر من النصف مضيء الآن. الأحدب يعني منتفخًا وكبيرًا. لقد أصبح بدرًا تقريبًا!',
+    'Now the Earth is between the Sun and the Moon, so we can see the whole bright side. A big round Moon!': 'الآن الأرض بين الشمس والقمر، فنرى الجهة المضيئة كلها. قمر كبير مستدير!',
+    'Waning Gibbous': 'الأحدب المتناقص',
+    'The light is shrinking now. Waning means getting smaller.': 'الضوء يصغر الآن. متناقص يعني أنه يصغر.',
+    'Last Quarter': 'التربيع الأخير',
+    'Half moon again! But this time the other half is lit.': 'نصف قمر من جديد! لكن هذه المرة النصف الآخر هو المضيء.',
+    'Waning Crescent': 'الهلال المتناقص',
+    'A thin crescent, just before the Moon hides again. Then the whole trip starts over, about once a month.': 'هلال رفيع، قبل أن يختبئ القمر من جديد. ثم تبدأ الرحلة كلها مرة أخرى، تقريبًا مرة كل شهر.',
+
+    // level 5: quiz
+    'What is the Sun?': 'ما هي الشمس؟', 'A giant star': 'نجم عملاق', 'A planet': 'كوكب', 'A big light bulb': 'مصباح كبير',
+    'What do we call magma when it comes out of a volcano?': 'ماذا نسمّي الصهارة عندما تخرج من البركان؟', 'Lava': 'الحمم', 'Snow': 'الثلج', 'Sand': 'الرمل',
+    'Why does the Moon shine?': 'لماذا يلمع القمر؟', 'Sunlight bounces off it': 'ضوء الشمس ينعكس عنه', 'It has lamps inside': 'في داخله مصابيح', 'It is on fire': 'إنه يحترق',
+    'What makes day and night?': 'ما الذي يصنع الليل والنهار؟', 'The Earth spinning around': 'دوران الأرض حول نفسها', 'The Sun switching off': 'انطفاء الشمس', 'Big clouds': 'الغيوم الكبيرة',
+    'Which layer is at the very center of the Earth?': 'أي طبقة في مركز الأرض تمامًا؟', 'The inner core': 'اللب الداخلي', 'The crust': 'القشرة', 'The mantle': 'الوشاح',
+    'How long does the Earth take to go all the way around the Sun?': 'كم تحتاج الأرض لتدور دورة كاملة حول الشمس؟', 'One year': 'سنة واحدة', 'One day': 'يوم واحد', 'One hour': 'ساعة واحدة',
+    'What is the mantle made of?': 'مِمّ يتكون الوشاح؟', 'Super hot rock that slowly flows': 'صخور ساخنة جدًا تتحرك ببطء', 'Ice cream': 'آيس كريم', 'Ocean water': 'ماء المحيط',
+    'Which is the biggest planet?': 'ما أكبر كوكب؟',
+    'How many planets travel around the Sun?': 'كم كوكبًا يدور حول الشمس؟',
+    'Yes! You got it!': 'نعم! أحسنت!',
+    "That's right!": 'صحيح!',
+    'Not quite. Try another one!': 'ليس تمامًا. جرّب إجابة أخرى!',
+    'Great answer!': 'إجابة رائعة!',
+    'Mission complete': 'اكتملت المهمة',
+    'Super Space Explorer!': 'مستكشف الفضاء الخارق!',
+    'Go back to the other levels to find the missing stars!': 'ارجع إلى المستويات الأخرى لتجد النجوم الناقصة!',
+    'You found every star in the universe of this game. Amazing!': 'وجدت كل النجوم في كون هذه اللعبة. مذهل!',
+    'Play the quiz again': 'العب الاختبار مرة أخرى',
+    'Start the whole game over': 'ابدأ اللعبة كلها من جديد',
+    'New game! Good luck!': 'لعبة جديدة! بالتوفيق!',
+
+    // level 6: spaceship
+    'Tap a planet to fly there. Arrow keys work too!': 'اضغط على كوكب لتطير إليه. أزرار الأسهم تعمل أيضًا!',
+    'Level 6 · Spaceship mission': 'المستوى 6 · مهمة سفينة الفضاء',
+    'A spaceship flying between the planets': 'سفينة فضاء تطير بين الكواكب',
+    'Ready for launch, Captain!': 'جاهز للإطلاق أيها الكابتن!',
+    'Your spaceship is waiting next to Earth. Tap any planet to fly there. Then shake it super hard to hack it and unlock its secret!':
+      'سفينتك تنتظر بجانب الأرض. اضغط على أي كوكب لتطير إليه. ثم هزّه بقوة كبيرة لتخترقه وتكشف سرّه!',
+    'Shake it!': 'هزّه!',
+    'Hack power': 'قوة الاختراق',
+    'Planets hacked:': 'الكواكب المخترقة:',
+    'Zoom! Hold on tight, Captain. Get ready to shake!': 'انطلقنا! تمسّك جيدًا أيها الكابتن. استعد للهز!',
+    'Exploring space': 'نستكشف الفضاء',
+    'Tap a planet to visit it, or keep flying around.': 'اضغط على كوكب لتزوره، أو تابع الطيران.',
+    'Manual flying!': 'طيران يدوي!',
+    'Steer with the arrow keys. Fly close to a planet to land next to it.': 'وجّه السفينة بالأسهم. طِر قريبًا من كوكب لتتوقف بجانبه.',
+    'Tap the planet or the Shake button super fast. Fill up the hack power to unlock its secret!': 'اضغط على الكوكب أو على زر هزّه بسرعة كبيرة. املأ قوة الاختراق لتكشف سرّه!',
+    'Hacked again! You are a super hacker!': 'اخترقته مرة أخرى! أنت مخترق خارق!',
+    'SHAKE ME!': 'هزّني!',
+    'PLANET HACKED!': 'تم اختراق الكوكب!',
+    'Mercury has no air around it, so its sky is always black, even in the daytime!': 'لا يوجد هواء حول عطارد، لذلك سماؤه سوداء دائمًا، حتى في النهار!',
+    'On Venus, one day is longer than one whole year! Venus spins very, very slowly.': 'على الزهرة، اليوم الواحد أطول من سنة كاملة! الزهرة تدور حول نفسها ببطء شديد جدًا.',
+    'Earth is the only planet that is not named after a god from old stories. Its name just means "the ground".': 'الأرض هي الكوكب الوحيد الذي لم يُسمَّ باسم إله من الحكايات القديمة. اسمها يعني ببساطة الأرض التي نمشي عليها.',
+    'Mars has the tallest volcano in the solar system. It is called Olympus Mons, and it is more than twice as tall as Mount Everest!': 'في المريخ أطول بركان في المجموعة الشمسية. اسمه أوليمبوس مونس، وارتفاعه أكثر من ضعف جبل إيفرست!',
+    'Jupiter has more than 90 moons! One of them, Ganymede, is even bigger than the planet Mercury.': 'للمشتري أكثر من 90 قمرًا! واحد منها اسمه غانيميد، وهو أكبر حتى من كوكب عطارد.',
+    'Saturn is so light for its size that it could float in water, if you had a bathtub big enough!': 'زحل خفيف جدًا بالنسبة لحجمه، حتى إنه يمكن أن يطفو على الماء، لو كان عندك حوض استحمام كبير بما يكفي!',
+    'Uranus is so far away that one trip around the Sun takes 84 years. A birthday there would come only once in a lifetime!': 'أورانوس بعيد جدًا، حتى إن دورته حول الشمس تستغرق 84 سنة. عيد الميلاد هناك يأتي مرة واحدة فقط في العمر!',
+    'Neptune was found with math! Scientists worked out where it should be before anyone ever saw it in a telescope.': 'اكتُشف نبتون بالرياضيات! حسب العلماء مكانه قبل أن يراه أحد في التلسكوب.'
+  },
+  re: [
+    [/^(\d)(st|nd|rd|th) planet from the Sun\. (.+)$/, (m, W) => 'الكوكب ' + ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع', 'الثامن'][+m[1] - 1] + ' من الشمس. ' + W(m[3])],
+    [/^Level 5 · Question (\d+) of (\d+)$/, 'المستوى 5 · السؤال $1 من $2'],
+    [/^You answered (\d+) of (\d+) questions right on the first try\. You have (\d+) of (\d+) stars\.(?: (.+))?$/,
+      (m, W) => 'أجبت إجابة صحيحة عن ' + m[1] + ' من ' + m[2] + ' أسئلة من أول محاولة. لديك ' + m[3] + ' من ' + m[4] + ' نجمة.' + (m[5] ? ' ' + W(m[5]) : '')],
+    [/^Flying to (.+?)\.\.\.$/, 'نطير إلى $W1...'],
+    [/^You reached (.+?)!$/, 'وصلت إلى $W1!'],
+    [/^You already hacked this planet\. Its secret: (.+) Shake it again for fun!$/, (m, W) => 'لقد اخترقت هذا الكوكب من قبل. سرّه: ' + W(m[1]) + ' هزّه مرة أخرى للمتعة!'],
+    [/^(.+?) is hacked!$/, 'تم اختراق $W1!'],
+    [/^(.+?) hacked again!$/, 'اخترقت $W1 مرة أخرى!'],
+    [/^(.+?) hacked!$/, 'اختراق $W1!'],
+    [/^Secret unlocked: (.+)$/, (m, W) => 'كشفت السر: ' + W(m[1])],
+    [/^★ \+1 star!(?: (.+))?$/, (m, W) => '★ تم إضافة نجمة!' + (m[1] ? ' ' + W(m[1]) : '')],
+    [/^★ (.+)$/, '★ $W1'],
+    [/^Space Quest star: (.+)$/, 'نجمة رحلة الفضاء: $W1'],
+    [/^HACKING (\d+)%$/, 'اختراق $1%'],
+    [/^([\d,]+) km$/, '$1 كم']
+  ],
+  words: {}
+});

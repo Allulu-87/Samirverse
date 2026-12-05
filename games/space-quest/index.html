@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="../../assets/css/fonts.css">
 <script src="../../assets/js/catalog.js"></script>
 <script src="../../assets/js/kids-sdk.js" data-game="space-quest" data-scope="sq-stars"></script>
+<script src="ar.js"></script>
 </head>
 <body style="margin:0">
 <style>
@@ -410,7 +411,7 @@ function drawMoon(ctx,x,y,r,dx,dy){
   g.addColorStop(0,'rgba(4,6,30,0)');g.addColorStop(.47,'rgba(4,6,30,0)');g.addColorStop(.56,'rgba(4,6,30,.8)');g.addColorStop(1,'rgba(4,6,30,.88)');
   ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2);ctx.restore();
 }
-function label(ctx,txt,x,y,size,color='#F3F0FF'){ctx.font=`${size}px 'Lilita One', 'Trebuchet MS', sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=4;ctx.strokeStyle='rgba(5,8,32,.85)';ctx.strokeText(txt,x,y);ctx.fillStyle=color;ctx.fillText(txt,x,y)}
+function label(ctx,txt,x,y,size,color='#F3F0FF'){txt=(window.KidsSDK&&KidsSDK.tr?KidsSDK.tr(txt):txt);ctx.font=`${size}px 'Lilita One', 'Trebuchet MS', sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=4;ctx.strokeStyle='rgba(5,8,32,.85)';ctx.strokeText(txt,x,y);ctx.fillStyle=color;ctx.fillText(txt,x,y)}
 
 /* ---------- LEVEL 1 ---------- */
 const S1=setup($('#c1'));
@@ -861,7 +862,7 @@ function renderQ(){
   <h2 id="f4">${q}</h2><div class="answers">${shuffle(opts).map(o=>`<button class="ans" data-ok="${o===opts[0]?1:0}">${o}</button>`).join('')}</div>
   <div class="row" style="align-items:center;justify-content:space-between"><p class="feedback" id="fb" aria-live="polite"></p>
   ${canSpeak?'<button class="btn" id="readq"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M4 9h4l5-4v14l-5-4H4z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M16 9a4 4 0 010 6"/></svg>Read it to me</button>':''}</div>`;
-  if(canSpeak)$('#readq').onclick=()=>speak(q+' '+$$('.ans').map(b=>b.textContent).join('? or, ')+'?');
+  if(canSpeak)$('#readq').onclick=()=>{const ar=window.KidsSDK&&KidsSDK.settings().lang==='ar';speak(ar?$('#f4').textContent.replace(/؟/g,'?')+' '+$$('.ans').map(b=>b.textContent).join('? أم ')+'?':q+' '+$$('.ans').map(b=>b.textContent).join('? or, ')+'?')};
   $$('.ans').forEach(b=>b.onclick=()=>{
     ac();if(b.classList.contains('right'))return;
     if(b.dataset.ok==='1'){

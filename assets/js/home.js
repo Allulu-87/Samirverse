@@ -22,7 +22,7 @@ function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)re
 const TAU=Math.PI*2;
 
 /* ---------- words on the page ---------- */
-function applyTexts(){$$('[data-i18n]').forEach(el=>{el.textContent=t(el.dataset.i18n)});$$('[data-i18n-label]').forEach(el=>{el.setAttribute('aria-label',t(el.dataset.i18nLabel));el.title=t(el.dataset.i18nLabel)});document.title=t('appName');$('#lang-note').hidden=lang()!=='ar';$('#new-name').placeholder=t('namePh');$('#ver').textContent=t('version',{v:K.VERSION});const y=new Date().getFullYear();$('#yr').textContent=y>2026?'2026–'+y:'2026'}
+function applyTexts(){$$('[data-i18n]').forEach(el=>{el.textContent=t(el.dataset.i18n)});$$('[data-i18n-label]').forEach(el=>{el.setAttribute('aria-label',t(el.dataset.i18nLabel));el.title=t(el.dataset.i18nLabel)});document.title=t('appName');$('#new-name').placeholder=t('namePh');$('#ver').textContent=t('version',{v:K.VERSION});const y=new Date().getFullYear();$('#yr').textContent=y>2026?'2026–'+y:'2026'}
 
 /* ---------- render ---------- */
 async function renderTop(){
@@ -64,7 +64,7 @@ async function renderShop(){
   $$('[data-buy]').forEach(b=>b.addEventListener('click',async()=>{b.disabled=true;if(await K.buySticker(b.dataset.buy)){yay();confetti();toast(t('bought'));bump()}await renderAll()}));
 }
 async function renderAll(){await renderTop();await renderGames();renderWorld(false);await renderShop()}
-renderWorld(true);setInterval(()=>{if(!document.hidden)renderWorld(true)},600000);
+renderWorld(true);setInterval(()=>{if(!document.hidden)renderWorld(true)},5*60000);
 function bump(){const w=$('#wallet');w.classList.remove('bump');void w.offsetWidth;w.classList.add('bump')}
 
 /* ---------- daily treasure ---------- */
@@ -129,7 +129,7 @@ $('#who-add').addEventListener('click',()=>openNew(false));
 /* ---------- parents ---------- */
 let ga=0,gb=0;
 $('#parents-btn').addEventListener('click',()=>{ga=6+Math.floor(Math.random()*4);gb=3+Math.floor(Math.random()*7);$('#gate-q').textContent=t('gateQ',{a:ga,b:gb});$('#gate-in').value='';$('#gate-err').hidden=true;$('#gate').hidden=false;$('#panel').hidden=true;openDlg('#dlg-parents');setTimeout(()=>$('#gate-in').focus(),50)});
-$('#gate-form').addEventListener('submit',e=>{e.preventDefault();if(+$('#gate-in').value===ga*gb){$('#gate').hidden=true;$('#panel').hidden=false;showTab('players')}else{$('#gate-err').hidden=false}});
+$('#gate-form').addEventListener('submit',e=>{e.preventDefault();if(K.num($('#gate-in').value)===ga*gb){$('#gate').hidden=true;$('#panel').hidden=false;showTab('players')}else{$('#gate-err').hidden=false}});
 $$('[data-tab]').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
 function showTab(name){$$('[data-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===name)));['players','settings','activity','data'].forEach(n=>$('#tab-'+n).hidden=n!==name);({players:tabPlayers,settings:tabSettings,activity:tabActivity,data:tabData})[name]()}
 async function tabPlayers(){const el=$('#tab-players'),all=await K.profiles();
@@ -148,7 +148,7 @@ function tabSettings(){const el=$('#tab-settings');const lm=K.settings().limitMi
     <div class="set"><b>${esc(t('breakRem'))}</b>${seg('breakMinutes',[[0,t('never')],[20,t('minutes',{n:20})],[30,t('minutes',{n:30})],[45,t('minutes',{n:45})],[60,t('minutes',{n:60})]])}</div>
     <p class="note">${esc(t('kidSettingsNote'))}</p>`;
   const status=()=>{const p=K.playTime();$('#lim-status').textContent=t('ptToday',{used:K.fmtMin(p.used)})+(p.limit?' · '+t('ptLeft',{left:K.fmtMin(p.left)}):'')};status();
-  $('#lim-save').onclick=()=>{const n=parseFloat($('#lim-n').value);if(!(n>0)){$('#lim-n').focus();return}const mins=Math.min(1440,Math.round(n*(+$('#lim-u').value)));K.setSetting('limitMin',mins);tick();toast(t('ptSaved'));tabSettings()};
+  $('#lim-save').onclick=()=>{const n=K.num($('#lim-n').value);if(!(n>0)){$('#lim-n').focus();return}const mins=Math.min(1440,Math.round(n*(+$('#lim-u').value)));K.setSetting('limitMin',mins);tick();toast(t('ptSaved'));tabSettings()};
   $('#lim-off').onclick=()=>{K.setSetting('limitMin',0);tick();tabSettings()};
   const add=$('#lim-add');if(add)add.onclick=()=>{K.addTime(15);tick();toast(t('ptSaved'));status()};
   const rs=$('#lim-reset');if(rs)rs.onclick=()=>{K.resetToday();tick();toast(t('ptSaved'));status()};
@@ -185,7 +185,7 @@ $('#check-upd').addEventListener('click',async()=>{const b=$('#check-upd');if(b.
 /* ---------- live updates from other tabs / games ---------- */
 addEventListener('kg:wallet',()=>renderTop());
 addEventListener('pageshow',e=>{if(e.persisted)renderAll()});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)renderAll()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){renderAll();renderWorld(true)}});
 
 /* ---------- start ---------- */
 applyTexts();

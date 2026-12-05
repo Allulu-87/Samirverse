@@ -13,7 +13,7 @@
 */
 (function(){
 'use strict';
-const VERSION='1.3.0';
+const VERSION='1.4.0';
 const me=document.currentScript;
 const GAME=me&&me.dataset.game||null;
 const ROOT=me?new URL('../../',me.src).href:location.href.replace(/[^/]*$/,'');
@@ -158,12 +158,12 @@ applyLang();
 const HAS_AR=/[؀-ۿ]/;
 let TR=null;
 const trKey=s=>String(s).replace(/\s+/g,' ').trim();
-function trWord(w){if(!TR)return w;const k=trKey(w);return TR.words[k]||TR.words[k.toLowerCase()]||(TR.map[k])||w}
+function trWord(w){if(!TR)return w;const k=trKey(w);return TR.words[k]||TR.words[k.toLowerCase()]||TR.map[k]||trText(k)||w}
 function trText(s){if(!TR||typeof s!=='string')return null;const k=trKey(s);if(!k||HAS_AR.test(k))return null;
   if(Object.prototype.hasOwnProperty.call(TR.map,k))return TR.map[k];
   for(const [re,to] of TR.re){const m=k.match(re);if(m)return typeof to==='function'?to(m,trWord):k.replace(re,(...a)=>to.replace(/\$W?(\d)/g,(x,n)=>x[1]==='W'?trWord(a[+n]):a[+n]))}
   return null}
-function tr(s){const r=trText(s);if(r!=null)return r;if(TR&&typeof s==='string'){const w=trWord(s);if(w!==s)return w}return s}
+function tr(s){let r=trText(s);if(r==null&&TR&&typeof s==='string'){const w=trWord(s);if(w!==s)r=w}if(r==null)return s;return arLang()?arDigits(r):r}
 function trSpeech(s){const whole=trText(s);if(whole!=null)return whole;
   const parts=trKey(s).match(/[^.!?]+[.!?]*/g)||[];let any=false;const out=parts.map(p=>{const r=trText(p);if(r!=null){any=true;return r}return p.trim()});return any?out.join(' '):s}
 const TR_ATTRS=['aria-label','title','placeholder','alt'];
@@ -177,10 +177,31 @@ function trNode(n){if(!TR||!n)return;
   for(const c of [...n.childNodes])trNode(c)}
 function i18n(pack){if(settings.lang!=='ar'||!pack)return;
   TR={map:Object.assign({'Full screen':'ملء الشاشة','Exit full screen':'الخروج من ملء الشاشة'},pack.map||{}),re:pack.re||[],words:pack.words||{}};
-  const start=()=>{trNode(document.body);
-    new MutationObserver(ms=>{for(const m of ms){if(m.type==='attributes'){const v=m.target.getAttribute(m.attributeName),r=v&&trText(v);if(r!=null)m.target.setAttribute(m.attributeName,r)}else trNode(m.target)}})
-      .observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:TR_ATTRS})};
-  if(document.body)start();else document.addEventListener('DOMContentLoaded',start)}
+  if(document.body)trNode(document.body)}
+
+/* ---------- Arabic numbers ----------
+   In Arabic, numbers on every page show as ٠١٢٣٤٥٦٧٨٩ (and 5,500 as ٥٬٥٠٠). Game code keeps using normal numbers;
+   only what is on the screen changes, right after the game's own Arabic text (above) is put in. */
+const AR_D='٠١٢٣٤٥٦٧٨٩';
+function arDigits(s){return s.replace(/(\d),(?=\d{3}\b)/g,'$1٬').replace(/(\d)\.(?=\d)/g,'$1٫').replace(/[0-9]/g,d=>AR_D[d])}
+function enDigits(s){return String(s).replace(/([٠-٩])٬(?=[٠-٩])/g,'$1,').replace(/([٠-٩])٫(?=[٠-٩])/g,'$1.').replace(/[٠-٩]/g,d=>AR_D.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d))}
+const num=v=>Number(enDigits(String(v==null?'':v)).replace(/[,\s]/g,''));
+const KEEP_DIGITS='script,style,svg,code,pre,kbd,textarea,[translate="no"],.kg-keep-digits';
+function digitNode(n,ar){
+  if(n.nodeType===3){const d=n.data;if(!d||!(ar?/[0-9]/:/[٠-٩]/).test(d)||/:\/\/|www\.|\.(com|io|html)\b/.test(d))return;const p=n.parentElement;if(!p||p.closest(KEEP_DIGITS))return;
+    const v=ar?arDigits(d):enDigits(d);if(v!==d)n.data=v;return}
+  if(n.nodeType!==1||n.closest(KEEP_DIGITS))return;
+  for(const c of [...n.childNodes])digitNode(c,ar)}
+function arLang(){return settings.lang==='ar'}
+function fixNode(n){if(TR)trNode(n);if(arLang())digitNode(n,true)}
+function startScreenFix(){if(!document.body)return document.addEventListener('DOMContentLoaded',startScreenFix);
+  fixNode(document.body);
+  new MutationObserver(ms=>{for(const m of ms){
+      if(m.type==='attributes'){if(!TR)continue;const v=m.target.getAttribute(m.attributeName),r=v&&trText(v);if(r!=null)m.target.setAttribute(m.attributeName,r)}
+      else fixNode(m.target)}})
+    .observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:TR_ATTRS})}
+startScreenFix();
+window.addEventListener('kg:settings',()=>{if(document.body)digitNode(document.body,arLang())});
 
 /* ---------- quality for 3D games ---------- */
 function quality(){if(settings.quality==='high'||settings.quality==='low')return settings.quality;const coarse=matchMedia&&matchMedia('(pointer: coarse)').matches;const mem=navigator.deviceMemory||8;return(coarse&&(mem<=4||Math.min(screen.width,screen.height)<500))||mem<=2?'low':'high'}
@@ -294,7 +315,7 @@ const vo=new Audio();vo.preload='auto';let voTok=0,voUrl=null;
 const SILENT='data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAAAAAAAAAAAAA//OEwAAAAAAAAAAAAEluZm8AAAAPAAAACQAABCAARUVFRUVFRUVFRUVdXV1dXV1dXV1dXXR0dHR0dHR0dHR0i4uLi4uLi4uLi4uioqKioqKioqKiorq6urq6urq6urq60dHR0dHR0dHR0dHo6Ojo6Ojo6Ojo6P//////////////AAAAAExhdmM2MC4zMQAAAAAAAAAAAAAAACQD8AAAAAAAAAQgDeb0IwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//NExAAAAANIAAAAAExBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMu//NExFMAAANIAAAAADEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMu//NExKYAAANIAAAAADEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMu//NExKwAAANIAAAAADEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMu//NExKwAAANIAAAAADEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMu//NExKwAAANIAAAAADEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMu//NExKwAAANIAAAAADEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NExKwAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NExKwAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV';
 function unlockVo(){document.removeEventListener('pointerdown',unlockVo,true);try{vo.muted=true;vo.src=SILENT;const p=vo.play();if(p)p.then(()=>{vo.pause();vo.muted=false}).catch(()=>{vo.muted=false})}catch(e){vo.muted=false}}
 document.addEventListener('pointerdown',unlockVo,true);
-const vnorm=s=>s.toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
+const vnorm=s=>enDigits(s).toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
 const vsplit=t=>(t.replace(/\s+/g,' ').trim().match(/[^.!?]+[.!?]*/g)||[]).map(x=>x.trim()).filter(x=>/[A-Za-z؀-ۿ]/.test(x));
 function voiceFiles(text){const v=settings.voice||'boy';if(!VMAP||!VREADY||!(VREADY.voices||[]).includes(v))return null;const out=[];
   for(const s of vsplit(text)){const id=VMAP[vnorm(s)];if(!id)return null;out.push(ROOT+'assets/voices/'+v+'/'+id+'.mp3?v='+(VREADY.made||1))}return out.length?out:null}
@@ -350,7 +371,7 @@ const LOCK_CSS=`.kg-lock{position:fixed;inset:0;z-index:2147483000;display:grid;
 @keyframes kgn{from{opacity:0;transform:translate(-50%,-10px)}}`;
 let lockEl=null;
 function showLock(){if(!document.body){document.addEventListener('DOMContentLoaded',checkLock,{once:true});return}
-  locked=true;ACs.forEach(c=>{try{c.suspend()}catch(e){}});try{speechSynthesis.cancel()}catch(e){}
+  locked=true;sleepOK();ACs.forEach(c=>{try{c.suspend()}catch(e){}});try{speechSynthesis.cancel()}catch(e){}
   if(!document.getElementById('kg-lock-css')){const st=document.createElement('style');st.id='kg-lock-css';st.textContent=LOCK_CSS;document.head.appendChild(st)}
   document.querySelectorAll('dialog[open]').forEach(d=>{try{d.close()}catch(e){}});
   const p=playTime();lockEl=document.createElement('div');lockEl.className='kg-lock';lockEl.setAttribute('role','alertdialog');lockEl.setAttribute('aria-modal','true');lockEl.dir=settings.lang==='ar'?'rtl':'ltr';
@@ -362,11 +383,23 @@ function showLock(){if(!document.body){document.addEventListener('DOMContentLoad
   document.body.appendChild(lockEl);
   let qa=0,qb=0;const $l=s=>lockEl.querySelector(s);
   $l('[data-a="grown"]').onclick=()=>{qa=6+Math.floor(Math.random()*4);qb=3+Math.floor(Math.random()*7);$l('.kg-q').textContent=t('gateQ',{a:qa,b:qb});$l('.kg-s1').hidden=true;$l('.kg-s2').hidden=false;$l('.kg-s2').style.display='flex';$l('input').focus()};
-  $l('.kg-s2').onsubmit=e=>{e.preventDefault();if(+$l('input').value===qa*qb){$l('.kg-s2').hidden=true;$l('.kg-s2').style.display='none';$l('.kg-s3').hidden=false}else{$l('.kg-err').hidden=false;$l('input').value=''}};
+  $l('.kg-s2').onsubmit=e=>{e.preventDefault();if(num($l('input').value)===qa*qb){$l('.kg-s2').hidden=true;$l('.kg-s2').style.display='none';$l('.kg-s3').hidden=false}else{$l('.kg-err').hidden=false;$l('input').value=''}};
   lockEl.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>addTime(+b.dataset.add));
   $l('[data-a="off"]').onclick=()=>{setSetting('limitMin',0);checkLock()};
 }
-function hideLock(){locked=false;if(lockEl){lockEl.remove();lockEl=null}ACs.forEach(c=>{try{c.resume()}catch(e){}});ptLast=Date.now()}
+function hideLock(){locked=false;if(lockEl){lockEl.remove();lockEl=null}ACs.forEach(c=>{try{c.resume()}catch(e){}});ptLast=Date.now();keepAwake()}
+
+/* ---------- keep the screen on while a game is open (like phone games) ----------
+   Uses the browser's Screen Wake Lock. The phone lets go of it by itself when the page is hidden,
+   so we ask again when the game comes back. When play time is over the screen may sleep again. */
+var wake=null;
+async function keepAwake(){if(!GAME||!WEB||!('wakeLock' in navigator)||document.hidden||wake||locked)return;
+  try{wake=await navigator.wakeLock.request('screen');wake.addEventListener('release',()=>{wake=null})}catch(e){wake=null}}
+function sleepOK(){if(wake){try{wake.release()}catch(e){}wake=null}}
+if(GAME){document.addEventListener('visibilitychange',()=>{if(!document.hidden)keepAwake()});
+  // some browsers only allow it after a tap
+  document.addEventListener('pointerdown',()=>{if(!wake)keepAwake()},{passive:true});
+  if(document.readyState==='complete')keepAwake();else addEventListener('load',keepAwake,{once:true})}
 window.addEventListener('keydown',e=>{if(locked&&!(e.target&&e.target.closest&&e.target.closest('.kg-lock'))){e.stopImmediatePropagation();e.preventDefault()}},true);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)ptLast=Date.now()});
 setInterval(ptTick,5000);window.addEventListener('kg:settings',()=>checkLock());
@@ -377,19 +410,21 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
    Each page view on the live site is counted once, by page: "/" is the home page, "/games/fire-rescue/" a game.
    The home page reads the counts back to show "Played … times worldwide". Nothing about the player is sent. */
 const GC='https://samirverse.goatcounter.com';
-/* counting started in December 2026; asking 'since' that date also skips GoatCounter's stale cached answer for the plain address */
-const GC_START='2026-12-01';
+/* GoatCounter keeps each exact question in its cache for up to 4 hours. Counting started in late 2026, so asking "since"
+   any day in 2025 gives the full count. We change that day every 5 minutes, so the answer is never older than that. */
+const GC_SLOT=5*60000;
+function gcStart(){const slot=Math.floor(Date.now()/GC_SLOT);return new Date(Date.UTC(2025,0,1)+(slot%480)*86400000).toISOString().slice(0,10)}
 function gcPath(){let p=location.pathname;const base=new URL(ROOT,location.href).pathname;if(p.startsWith(base))p='/'+p.slice(base.length);p=p.replace(/index\.html$/,'');return p||'/'}
 function liveSite(){try{return !!CAT.SITE_URL&&location.origin===new URL(CAT.SITE_URL).origin}catch(e){return false}}
 function countVisit(){if(!liveSite()||!navigator.onLine)return;try{const q='p='+encodeURIComponent(gcPath())+'&t='+encodeURIComponent(document.title)+'&r='+encodeURIComponent(document.referrer||'')+'&s='+encodeURIComponent(screen.width+','+screen.height+','+(window.devicePixelRatio||1))+'&rnd='+Math.random().toString(36).slice(2);const i=new Image();i.referrerPolicy='no-referrer-when-downgrade';i.src=GC+'/count?'+q}catch(e){}}
-try{if(localStorage.getItem('kg-wc-v')!=='2'){Object.keys(localStorage).filter(k=>k.startsWith('kg-wc')).forEach(k=>localStorage.removeItem(k));localStorage.setItem('kg-wc-v','2')}}catch(e){}
+try{if(localStorage.getItem('kg-wc-v')!=='3'){Object.keys(localStorage).filter(k=>k.startsWith('kg-wc')).forEach(k=>localStorage.removeItem(k));localStorage.setItem('kg-wc-v','3')}}catch(e){}
 async function worldCount(path,fresh=true){const key='kg-wc:'+path,cached=LS.get(key,null);if(!fresh||!navigator.onLine||!WEB)return cached;
-  const at=LS.get('kg-wc-at:'+path,0);if(cached!=null&&Date.now()-at<15*60000)return cached;LS.set('kg-wc-at:'+path,Date.now());
-  try{const r=await fetch(GC+'/counter/'+(path==='TOTAL'?'TOTAL':encodeURIComponent(path))+'.json?start='+GC_START,{cache:'no-store'});
+  const at=LS.get('kg-wc-at:'+path,0);if(cached!=null&&Date.now()-at<GC_SLOT-15000)return cached;LS.set('kg-wc-at:'+path,Date.now());
+  try{const r=await fetch(GC+'/counter/'+(path==='TOTAL'?'TOTAL':encodeURIComponent(path))+'.json?start='+gcStart(),{cache:'no-store'});
     if(r.status===404){LS.set(key,0);return 0}if(!r.ok)return cached;const j=await r.json();const n=parseInt(String(j.count==null?'':j.count).replace(/\D/g,''),10);if(isNaN(n))return cached;LS.set(key,n);return n}catch(e){return cached}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',countVisit,{once:true});else countVisit();
 
-window.KidsSDK={VERSION,GAME,ROOT,ready,settings:()=>Object.assign({},settings),setSetting,t,quality,i18n,tr,
+window.KidsSDK={VERSION,GAME,ROOT,ready,settings:()=>Object.assign({},settings),setSetting,t,quality,i18n,tr,num,arDigits,
   profile,profiles,createProfile,updateProfile,switchProfile,removeProfile,
   earn,spend,balance,history,dailyStatus,claimDaily,buySticker,progressAll,exportAll,resetAll,sync,
   storageKind:()=>DB?DB.kind:'loading',updateWaiting,applyUpdate,focusStage,isPhoneLayout,sayTest,checkUpdate,playTime,addTime,resetToday,fmtMin,worldCount,gcPath};

@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="../../assets/css/fonts.css">
 <script src="../../assets/js/catalog.js"></script>
 <script src="../../assets/js/kids-sdk.js" data-game="fire-rescue" data-scope=""></script>
+<script src="ar.js"></script>
 </head>
 <body style="margin:0">
 <style>
@@ -325,7 +326,7 @@ function facade(style){
 }
 const FAC={glass:facade('glass'),office:facade('office'),sand:facade('sand'),brick:facade('brick')};
 const SHOPS=[['CAFE','#2e7d32'],['PHARMACY','#00897b'],['MARKET','#c62828'],['BOOKS','#4527a0'],['BURGERS','#ef6c00'],['FLOWERS','#ad1457'],['BANK','#1565c0'],['JUICE','#f9a825']];
-const shopTex=SHOPS.map(([n,c])=>canvasTex(512,128,(g,w,h)=>{g.fillStyle='#3a3a3e';g.fillRect(0,0,w,h);g.fillStyle=c;g.fillRect(0,0,w,34);g.fillStyle='#fff';g.font='bold 26px Arial';g.textAlign='center';g.textBaseline='middle';g.fillText(n,w/2,18);
+const shopTex=SHOPS.map(([n,c])=>canvasTex(512,128,(g,w,h)=>{g.fillStyle='#3a3a3e';g.fillRect(0,0,w,h);g.fillStyle=c;g.fillRect(0,0,w,34);g.fillStyle='#fff';g.font='bold 26px Arial';g.textAlign='center';g.textBaseline='middle';g.fillText((window.KidsSDK&&KidsSDK.tr?KidsSDK.tr(n):n),w/2,18);
   for(let k=0;k<3;k++){const x=12+k*166,y=44,ww=150,hh=78;if(k===1){g.fillStyle='#22262c';g.fillRect(x+50,y,50,hh);winGlass(g,x+54,y+4,42,hh-4,0);winGlass(g,x,y,46,hh,0);winGlass(g,x+104,y,46,hh,0)}else{winGlass(g,x,y,ww,hh,0);g.fillStyle='rgba(255,240,200,.35)';for(let i=0;i<5;i++)g.fillRect(x+10+i*28,y+46,18,24)}}
   g.fillStyle=c;for(let x=0;x<w;x+=24){g.beginPath();g.moveTo(x,34);g.lineTo(x+24,34);g.lineTo(x+12,44);g.fill()}}));
 const roofM=new T.MeshStandardMaterial({map:concTex,color:0x9a9a96,roughness:.95});
@@ -343,7 +344,7 @@ function building(w,h,d,x,z,style,tint){
   if(style!=='glass'&&rnd()<.75){const st=shopTex[Math.floor(rnd()*shopTex.length)];const sm=new T.MeshStandardMaterial({map:st,roughness:.5,metalness:.1});const sb=new T.Mesh(new T.BoxGeometry(w+.3,4,d+.3),[sm,sm,roofM,roofM,sm,sm]);sb.position.set(x,SW+2,z);sb.castShadow=true;sb.receiveShadow=true;scene.add(sb)}
   return m;
 }
-function signTex(text,bg,fg='#ffffff'){return canvasTex(512,128,(g,w,h)=>{g.fillStyle=bg;g.beginPath();g.roundRect?g.roundRect(4,4,w-8,h-8,22):g.rect(4,4,w-8,h-8);g.fill();g.lineWidth=6;g.strokeStyle=fg;g.stroke();g.fillStyle=fg;g.font=`bold ${text.length>10?52:64}px Arial, sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(text,w/2,h/2+3)})}
+function signTex(text,bg,fg='#ffffff'){text=(window.KidsSDK&&KidsSDK.tr?KidsSDK.tr(text):text);return canvasTex(512,128,(g,w,h)=>{g.fillStyle=bg;g.beginPath();g.roundRect?g.roundRect(4,4,w-8,h-8,22):g.rect(4,4,w-8,h-8);g.fill();g.lineWidth=6;g.strokeStyle=fg;g.stroke();g.fillStyle=fg;g.font=`bold ${text.length>10?52:64}px Arial, sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(text,w/2,h/2+3)})}
 function addSigns(x,z,y,size,text,bg,fg){const m0=new T.MeshStandardMaterial({map:signTex(text,bg,fg),roughness:.4,emissive:0x222222});const geo=new T.PlaneGeometry(14,3.5);
   for(let k=0;k<4;k++){const m=new T.Mesh(geo,m0);const a=k*Math.PI/2;m.position.set(x+Math.sin(a)*(size/2+.08),y,z+Math.cos(a)*(size/2+.08));m.rotation.y=a;scene.add(m)}}
 
@@ -762,7 +763,7 @@ function toggleDoor(){ac();
     const lx=Math.cos(PL.th),lz=-Math.sin(PL.th);WALK.x=PL.x-lx*2.2;WALK.z=PL.z-lz*2.2;WALK.th=PL.th;WALK.v=0;PL.v=0;
     MODE='walk';hero.g.visible=true;hero.arms[1].rotation.z=0;$('#door').textContent='IN';$('#door').setAttribute('aria-label','Get into the fire truck');tone(200,0,.12,'square',.06);tone(150,.12,.12,'square',.06);
     toast('You jumped out with the hose! Walk with GO and the arrows. Hold WATER to spray.','good');}
-  else{const d=Math.hypot(WALK.x-PL.x,WALK.z-PL.z);if(d>4.6){toast('Walk back to your fire truck to get in. Follow the yellow arrow!','bad');return}
+  else{const d=Math.hypot(WALK.x-PL.x,WALK.z-PL.z);if(d>4.6){toast('Walk back to your fire truck to get in. Look at the little map!','bad');return}
     MODE='drive';hero.g.visible=false;$('#door').textContent='OUT';$('#door').setAttribute('aria-label','Get out of the fire truck');tone(150,0,.12,'square',.06);tone(200,.12,.12,'square',.06);toast('Back in the fire truck!','good')}}
 $('#door').addEventListener('click',toggleDoor);
 const truckArrow=new T.Mesh(new T.ConeGeometry(.35,.7,4),new T.MeshBasicMaterial({color:0xffc928,toneMapped:false}));truckArrow.rotation.x=Math.PI;scene.add(truckArrow);truckArrow.visible=false;

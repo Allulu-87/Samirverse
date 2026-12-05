@@ -10,6 +10,14 @@ const SITE_URL='https://allulu-87.github.io/Samirverse/';
 /* "What's new": shown once to returning players after the app updates. Add a new entry at the top for each version
    (and change VERSION in kids-sdk.js to match). "game" adds a big Play button for that game. */
 const WHATSNEW=[
+  {v:'1.4.0',game:'space-quest',items:[
+    {i:'🌍',en:'Every game now speaks Arabic! Space Quest, Sky Pilot and Planet Smasher join City Driver and Fire Rescue. Choose العربية in your profile.',ar:'كل الألعاب تتكلم العربية الآن! رحلة الفضاء والطيّار الصغير ومحطّم الكواكب انضمت إلى سائق المدينة ورجل الإطفاء.'},
+    {i:'🔢',en:'Playing in Arabic? Numbers now show as Arabic digits too.',ar:'الأرقام تظهر الآن بالأرقام العربية: ١، ٢، ٣…'},
+    {i:'📱',en:'The screen stays on while you play, just like phone games.',ar:'الشاشة تبقى مضاءة وأنت تلعب، مثل ألعاب الهاتف.'}
+  ]},
+  {v:'1.3.1',game:'fire-rescue',items:[
+    {i:'🚒',en:'Fire Rescue now speaks Arabic too! Choose العربية in your profile.',ar:'رجل الإطفاء يتكلم العربية الآن! كل الكلمات والأصوات في اللعبة بالعربية.'}
+  ]},
   {v:'1.3.0',game:'city-driver',items:[
     {i:'🗣️',en:'New game voices: Kid boy, Kid girl, Young man and Young woman now sound the same on every phone and computer.',ar:'أصوات جديدة للألعاب: الولد والبنت والشاب والشابة أصبحت أصواتهم واحدة على كل هاتف وكمبيوتر.'},
     {i:'🚕',en:'City Driver now speaks Arabic! Choose العربية in your profile.',ar:'سائق المدينة يتكلم العربية الآن! كل الكلمات والأصوات في اللعبة بالعربية.'}
