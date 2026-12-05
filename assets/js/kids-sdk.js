@@ -183,7 +183,7 @@ function i18n(pack){if(settings.lang!=='ar'||!pack)return;
    In Arabic, numbers on every page show as ٠١٢٣٤٥٦٧٨٩ (and 5,500 as ٥٬٥٠٠). Game code keeps using normal numbers;
    only what is on the screen changes, right after the game's own Arabic text (above) is put in. */
 const AR_D='٠١٢٣٤٥٦٧٨٩';
-function arDigits(s){return s.replace(/(\d),(?=\d{3}\b)/g,'$1٬').replace(/(\d)\.(?=\d)/g,'$1٫').replace(/[0-9]/g,d=>AR_D[d])}
+function arDigits(s){const L=/[A-Za-z]/;return s.replace(/[0-9]+(?:[.,][0-9]+)*/g,(m,i,all)=>L.test(all[i-1]||'')||L.test(all[i+m.length]||'')?m:m.replace(/,(?=\d{3})/g,'٬').replace(/\.(?=\d)/g,'٫').replace(/[0-9]/g,d=>AR_D[d]))}
 function enDigits(s){return String(s).replace(/([٠-٩])٬(?=[٠-٩])/g,'$1,').replace(/([٠-٩])٫(?=[٠-٩])/g,'$1.').replace(/[٠-٩]/g,d=>AR_D.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d))}
 const num=v=>Number(enDigits(String(v==null?'':v)).replace(/[,\s]/g,''));
 const KEEP_DIGITS='script,style,svg,code,pre,kbd,textarea,[translate="no"],.kg-keep-digits';

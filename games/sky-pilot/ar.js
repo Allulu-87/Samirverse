@@ -118,7 +118,7 @@ window.KidsSDK && KidsSDK.i18n({
       'أهلًا بكم على متن رحلة سكاي فالكون إلى $W1! يرجى ربط أحزمة الأمان. أيها الكابتن، اضغط مطوّلًا لتزيد السرعة!'],
     [/^We are getting close to (.+?)! Put the landing gear down and follow the green dots to the runway\.$/,
       'اقتربنا من $W1! أنزل عجلات الهبوط واتبع النقاط الخضراء إلى المدرج.'],
-    [/^Welcome to (.+?)!$/, 'أهلًا بك في $W1!'],
+    [/^Welcome to ([^!]+)!$/, 'أهلًا بك في $W1!'],
     [/^Welcome to (.+?)! (.+)$/, (m, W) => 'أهلًا بك في ' + W(m[1]) + '! ' + W(m[2])],
     [/^(.+?) Brakes on\.\.\.$/, (m, W) => W(m[1]) + ' الفرامل تعمل...'],
     [/^(.+?) Try to fly through more gold rings for another star\.$/, (m, W) => W(m[1]) + ' حاول أن تطير عبر حلقات ذهبية أكثر لتربح نجمة أخرى.'],

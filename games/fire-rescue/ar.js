@@ -98,7 +98,7 @@ window.KidsSDK && KidsSDK.i18n({
   },
   re: [
     [/^<b>Fire!<\/b> There is a fire at <b>(.+?)<\/b>\. Follow the orange dot on the map!$/, '<b>حريق!</b> يوجد حريق في <b>$W1</b>. اتبع النقطة البرتقالية على الخريطة!'],
-    [/^Fire alarm! Fire at (.+?)!$/, 'إنذار حريق! حريق في $W1!'],
+    [/^Fire alarm! Fire at ([^!]+)!$/, 'إنذار حريق! حريق في $W1!'],
     [/^Fire alarm! There is a fire at (.+?)\. (.+)$/, (m, W) => 'إنذار حريق! يوجد حريق في ' + W(m[1]) + '. ' + W(m[2])],
     [/^Fire alarm!$/, 'إنذار حريق!'],
     [/^There is a fire at (.+?)\.$/, 'يوجد حريق في $W1.'],
