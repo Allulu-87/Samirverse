@@ -13,7 +13,7 @@
 */
 (function(){
 'use strict';
-const VERSION='1.2.0';
+const VERSION='1.3.0';
 const me=document.currentScript;
 const GAME=me&&me.dataset.game||null;
 const ROOT=me?new URL('../../',me.src).href:location.href.replace(/[^/]*$/,'');
@@ -108,7 +108,7 @@ async function addTx(amount,kind,reason,gameId){
   if(gameId||GAME){const key=p.id+':'+(gameId||GAME);const g=(await DB.get('progress',key))||{key,profileId:p.id,gameId:gameId||GAME,plays:0,seconds:0,coins:0,lastPlayed:null};if(tx.amount>0)g.coins+=tx.amount;await DB.put('progress',g)}
   emit('kg:wallet',{balance:p.balance,tx});return tx;
 }
-async function earn(amount,reason){amount=Math.round(amount);if(!(amount>0))return null;const tx=await addTx(amount,'earn',reason);if(tx&&GAME)coinPop(amount);return tx}
+async function earn(amount,reason){amount=Math.round(amount);if(TR&&reason)reason=tr(reason);if(!(amount>0))return null;const tx=await addTx(amount,'earn',reason);if(tx&&GAME)coinPop(amount);return tx}
 async function spend(amount,reason){await ready;const p=await profile();if(!p||p.balance<amount)return false;await addTx(-Math.abs(amount),'spend',reason,'home');return true}
 async function balance(){const p=await profile();return p?p.balance|0:0}
 async function history(limit=30){await ready;const p=await profile();if(!p)return[];return(await DB.by('ledger','byProfile',p.id)).sort((a,b)=>a.createdAt<b.createdAt?1:-1).slice(0,limit)}
@@ -150,6 +150,37 @@ async function sync(){
 function t(key,vars){const L=CAT.STRINGS[settings.lang]||CAT.STRINGS.en;let s=(L&&L[key])||(CAT.STRINGS.en[key])||key;if(vars)for(const k in vars)s=s.split('{'+k+'}').join(vars[k]);return s}
 function applyLang(){if(GAME)return;const ar=settings.lang==='ar';document.documentElement.lang=ar?'ar':'en';document.documentElement.dir=ar?'rtl':'ltr'}
 applyLang();
+
+/* ---------- Arabic inside games ----------
+   A game adds an ar.js file that calls KidsSDK.i18n({map,re,words}) with its Arabic text.
+   When the player's language is Arabic, the page text, buttons, messages and speech are swapped
+   for the Arabic ones as they appear. English players see no change. */
+const HAS_AR=/[؀-ۿ]/;
+let TR=null;
+const trKey=s=>String(s).replace(/\s+/g,' ').trim();
+function trWord(w){if(!TR)return w;const k=trKey(w);return TR.words[k]||TR.words[k.toLowerCase()]||(TR.map[k])||w}
+function trText(s){if(!TR||typeof s!=='string')return null;const k=trKey(s);if(!k||HAS_AR.test(k))return null;
+  if(Object.prototype.hasOwnProperty.call(TR.map,k))return TR.map[k];
+  for(const [re,to] of TR.re){const m=k.match(re);if(m)return typeof to==='function'?to(m,trWord):k.replace(re,(...a)=>to.replace(/\$W?(\d)/g,(x,n)=>x[1]==='W'?trWord(a[+n]):a[+n]))}
+  return null}
+function tr(s){const r=trText(s);if(r!=null)return r;if(TR&&typeof s==='string'){const w=trWord(s);if(w!==s)return w}return s}
+function trSpeech(s){const whole=trText(s);if(whole!=null)return whole;
+  const parts=trKey(s).match(/[^.!?]+[.!?]*/g)||[];let any=false;const out=parts.map(p=>{const r=trText(p);if(r!=null){any=true;return r}return p.trim()});return any?out.join(' '):s}
+const TR_ATTRS=['aria-label','title','placeholder','alt'];
+const TR_INLINE=/^(B|I|EM|STRONG|KBD|SMALL|BR|SPAN|U)$/;
+function trAttrs(el){for(const a of TR_ATTRS){const v=el.getAttribute&&el.getAttribute(a);if(v){const r=trText(v);if(r!=null)el.setAttribute(a,r)}}}
+function trNode(n){if(!TR||!n)return;
+  if(n.nodeType===3){const r=trText(n.data);if(r!=null){const lead=n.data.match(/^\s*/)[0],tail=n.data.match(/\s*$/)[0];n.data=lead+r+tail;const p=n.parentElement;if(p&&!p.closest('svg'))p.dir='rtl'}return}
+  if(n.nodeType!==1)return;const tag=n.tagName;if(tag==='SCRIPT'||tag==='STYLE'||tag==='svg'||n.closest('svg'))return;
+  trAttrs(n);if(tag==='CANVAS')return;
+  if(n.children.length&&[...n.children].every(c=>TR_INLINE.test(c.tagName))){const r=trText(n.innerHTML);if(r!=null){n.innerHTML=r;n.dir='rtl';return}}
+  for(const c of [...n.childNodes])trNode(c)}
+function i18n(pack){if(settings.lang!=='ar'||!pack)return;
+  TR={map:Object.assign({'Full screen':'ملء الشاشة','Exit full screen':'الخروج من ملء الشاشة'},pack.map||{}),re:pack.re||[],words:pack.words||{}};
+  const start=()=>{trNode(document.body);
+    new MutationObserver(ms=>{for(const m of ms){if(m.type==='attributes'){const v=m.target.getAttribute(m.attributeName),r=v&&trText(v);if(r!=null)m.target.setAttribute(m.attributeName,r)}else trNode(m.target)}})
+      .observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:TR_ATTRS})};
+  if(document.body)start();else document.addEventListener('DOMContentLoaded',start)}
 
 /* ---------- quality for 3D games ---------- */
 function quality(){if(settings.quality==='high'||settings.quality==='low')return settings.quality;const coarse=matchMedia&&matchMedia('(pointer: coarse)').matches;const mem=navigator.deviceMemory||8;return(coarse&&(mem<=4||Math.min(screen.width,screen.height)<500))||mem<=2?'low':'high'}
@@ -253,13 +284,37 @@ function pickVoice(st,lang){const base=(lang||'en').slice(0,2).toLowerCase();con
   if(st.kid){const k=list.find(v=>st.kid.test(v.name));if(k)return{v:k,match:true,kidVoice:true}}
   const want=list.filter(st.male?isMale:isFem);const loc=a=>a.find(v=>v.localService)||a[0];
   if(want.length)return{v:loc(want),match:true};return{v:loc(list),match:false}}
+
+/* ---------- recorded voices: the same voice on every device ----------
+   Made once with "Make Voices.bat" (Azure). When every sentence of a line has a file for the chosen voice,
+   the files are played one after another; otherwise the device voice speaks, so nothing ever goes silent. */
+let VREADY=null,VMAP=null;
+if(WEB){fetch(ROOT+'assets/voices/ready.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{VREADY=j;if(j&&j.voices&&j.voices.length)fetch(ROOT+'assets/js/voice-lines.json').then(r=>r.json()).then(m=>{VMAP=m}).catch(()=>{})}).catch(()=>{})}
+const vo=new Audio();vo.preload='auto';let voTok=0,voUrl=null;
+const SILENT='data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAAAAAAAAAAAAA//OEwAAAAAAAAAAAAEluZm8AAAAPAAAACQAABCAARUVFRUVFRUVFRUVdXV1dXV1dXV1dXXR0dHR0dHR0dHR0i4uLi4uLi4uLi4uioqKioqKioqKiorq6urq6urq6urq60dHR0dHR0dHR0dHo6Ojo6Ojo6Ojo6P//////////////AAAAAExhdmM2MC4zMQAAAAAAAAAAAAAAACQD8AAAAAAAAAQgDeb0IwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//NExAAAAANIAAAAAExBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMu//NExFMAAANIAAAAADEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMu//NExKYAAANIAAAAADEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMu//NExKwAAANIAAAAADEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMu//NExKwAAANIAAAAADEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMu//NExKwAAANIAAAAADEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMu//NExKwAAANIAAAAADEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NExKwAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NExKwAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV';
+function unlockVo(){document.removeEventListener('pointerdown',unlockVo,true);try{vo.muted=true;vo.src=SILENT;const p=vo.play();if(p)p.then(()=>{vo.pause();vo.muted=false}).catch(()=>{vo.muted=false})}catch(e){vo.muted=false}}
+document.addEventListener('pointerdown',unlockVo,true);
+const vnorm=s=>s.toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
+const vsplit=t=>(t.replace(/\s+/g,' ').trim().match(/[^.!?]+[.!?]*/g)||[]).map(x=>x.trim()).filter(x=>/[A-Za-z؀-ۿ]/.test(x));
+function voiceFiles(text){const v=settings.voice||'boy';if(!VMAP||!VREADY||!(VREADY.voices||[]).includes(v))return null;const out=[];
+  for(const s of vsplit(text)){const id=VMAP[vnorm(s)];if(!id)return null;out.push(ROOT+'assets/voices/'+v+'/'+id+'.mp3?v='+(VREADY.made||1))}return out.length?out:null}
+async function playFiles(urls,u,fallback){const tok=++voTok;const fail=()=>{if(tok===voTok){voTok++;fallback()}};
+  const load=url=>fetch(url).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>URL.createObjectURL(new Blob([b],{type:'audio/mpeg'})));
+  let nextP=load(urls[0]);
+  for(let i=0;i<urls.length;i++){let src;try{src=await nextP}catch(e){return fail()}if(tok!==voTok)return;
+    if(i+1<urls.length)nextP=load(urls[i+1]);
+    if(voUrl)URL.revokeObjectURL(voUrl);voUrl=src;vo.src=src;vo.muted=false;vo.volume=1;
+    try{await vo.play()}catch(e){return fail()}
+    await new Promise(res=>{vo.onended=res;vo.onerror=res;vo.onpause=()=>{if(tok!==voTok)res()}});if(tok!==voTok)return}
+  try{u.onend&&u.onend()}catch(e){}}
 let lastVoice='';
-function kidVoice(u){const key=VOICE_STYLE[settings.voice]?settings.voice:'boy',st=VOICE_STYLE[key];if(!u.lang)u.lang=settings.lang==='ar'?'ar':'en-US';
+function kidVoice(u){const key=VOICE_STYLE[settings.voice]?settings.voice:'boy',st=VOICE_STYLE[key];if(TR&&u.text){const a=trSpeech(u.text);if(a!==u.text)u.text=a}if(!u.lang)u.lang=HAS_AR.test(u.text||'')?'ar':'en-US';
   const r=pickVoice(st,u.lang);if(r.v)u.voice=r.v;lastVoice=r.v?r.v.name:'';
   u.pitch=r.kidVoice?1.05:(r.match?st.pitch:st.fallback);u.rate=Math.max(.92,Math.min(1.1,u.rate||1))}
 if('speechSynthesis' in window){try{const ss=window.speechSynthesis,orig=ss.speak.bind(ss);const load=()=>{try{voices=ss.getVoices()||[]}catch(e){}};load();
   if(ss.addEventListener)ss.addEventListener('voiceschanged',load);else ss.onvoiceschanged=load;
-  ss.speak=function(u){try{kidVoice(u)}catch(e){}return orig(u)}}catch(e){}}
+  ss.speak=function(u){try{kidVoice(u)}catch(e){}try{const files=voiceFiles(u.text||'');if(files){lastVoice=(VREADY.names&&VREADY.names[settings.voice]&&VREADY.names[settings.voice][HAS_AR.test(u.text||'')?'ar':'en'])||'Samirverse voice';playFiles(files,u,()=>orig(u));return}}catch(e){}return orig(u)};
+  const oc=ss.cancel.bind(ss);ss.cancel=function(){voTok++;try{vo.pause()}catch(e){}return oc()}}catch(e){}}
 function sayTest(){if(!('speechSynthesis' in window))return '';try{speechSynthesis.cancel();const ar=settings.lang==='ar';const lines={boy:ar?'مرحبا! أنا صديقك في اللعب.':'Hi! I am your game buddy. Let\u2019s play!',girl:ar?'مرحبا! هيا نلعب معًا.':'Hi! I am your game buddy. Let\u2019s play!',man:ar?'أهلًا! أنا مدرّبك في اللعب.':'Hello! I am your game coach. Ready to play?',woman:ar?'أهلًا! أنا مدرّبتك في اللعب.':'Hello! I am your game coach. Ready to play?'};const u=new SpeechSynthesisUtterance(lines[settings.voice]||lines.boy);speechSynthesis.speak(u);return lastVoice}catch(e){return ''}}
 
 
@@ -334,7 +389,7 @@ async function worldCount(path,fresh=true){const key='kg-wc:'+path,cached=LS.get
     if(r.status===404){LS.set(key,0);return 0}if(!r.ok)return cached;const j=await r.json();const n=parseInt(String(j.count==null?'':j.count).replace(/\D/g,''),10);if(isNaN(n))return cached;LS.set(key,n);return n}catch(e){return cached}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',countVisit,{once:true});else countVisit();
 
-window.KidsSDK={VERSION,GAME,ROOT,ready,settings:()=>Object.assign({},settings),setSetting,t,quality,
+window.KidsSDK={VERSION,GAME,ROOT,ready,settings:()=>Object.assign({},settings),setSetting,t,quality,i18n,tr,
   profile,profiles,createProfile,updateProfile,switchProfile,removeProfile,
   earn,spend,balance,history,dailyStatus,claimDaily,buySticker,progressAll,exportAll,resetAll,sync,
   storageKind:()=>DB?DB.kind:'loading',updateWaiting,applyUpdate,focusStage,isPhoneLayout,sayTest,checkUpdate,playTime,addTime,resetToday,fmtMin,worldCount,gcPath};

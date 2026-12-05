@@ -1,0 +1,28 @@
+{
+    "voices":  [
+                   "boy",
+                   "girl",
+                   "man",
+                   "woman"
+               ],
+    "made":  "202612051249",
+    "engine":  "Azure",
+    "names":  {
+                  "man":  {
+                              "ar":  "ar-AE-HamdanNeural",
+                              "en":  "en-US-AndrewNeural"
+                          },
+                  "boy":  {
+                              "ar":  "ar-AE-HamdanNeural",
+                              "en":  "en-US-AndrewNeural"
+                          },
+                  "girl":  {
+                               "ar":  "ar-AE-FatimaNeural",
+                               "en":  "en-US-AnaNeural"
+                           },
+                  "woman":  {
+                                "ar":  "ar-AE-FatimaNeural",
+                                "en":  "en-US-AvaNeural"
+                            }
+              }
+}

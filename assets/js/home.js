@@ -98,7 +98,7 @@ async function openMe(){const p=await K.profile();if(!p)return openNew(true);
 function renderMe(){const el=$('#me-settings');
   el.innerHTML=`<div class="set"><b>${esc(t('language'))}</b>${seg('lang',[['en','English'],['ar','العربية']])}</div>
     <div class="set"><b>${esc(t('sound'))}</b>${seg('sound',[[true,t('on')],[false,t('off')]])}</div>
-    <div class="set"><b>${esc(t('voice'))}</b>${seg('voice',[['boy',t('voiceBoy')],['girl',t('voiceGirl')],['man',t('voiceMan')],['woman',t('voiceWoman')]])}<button class="btn ghost small" id="voice-test" type="button">${esc(t('voiceTest'))}</button><small class="dim" id="voice-name"></small></div>
+    <div class="set"><b>${esc(t('voice'))}</b>${seg('voice',[['boy',t('voiceBoy')],['girl',t('voiceGirl')],['man',t('voiceMan')],['woman',t('voiceWoman')]])}<button class="btn ghost small" id="voice-test" type="button">${esc(t('voiceTest'))}</button></div>
     <div class="set"><b>${esc(t('quality'))}</b>${seg('quality',[['auto',t('qAuto')],['high',t('qHigh')],['low',t('qLow')]])}</div>`;
   el.querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>{let v=b.dataset.val;if(v==='true')v=true;else if(v==='false')v=false;K.setSetting(b.dataset.set,v);tick();applyTexts();renderAll();renderMe();$('#me-coins').textContent='';K.profile().then(p=>{if(p){const n=p.balance|0;$('#me-coins').textContent=n===1?t('coin1'):t('coins',{n})}});if(b.dataset.set==='voice')voiceTest()});
   $('#voice-test').onclick=voiceTest}
@@ -153,7 +153,7 @@ function tabSettings(){const el=$('#tab-settings');const lm=K.settings().limitMi
   const add=$('#lim-add');if(add)add.onclick=()=>{K.addTime(15);tick();toast(t('ptSaved'));status()};
   const rs=$('#lim-reset');if(rs)rs.onclick=()=>{K.resetToday();tick();toast(t('ptSaved'));status()};
   $$('#tab-settings [data-set]').forEach(b=>b.onclick=()=>{let v=b.dataset.val;if(/^\d+$/.test(v))v=+v;K.setSetting(b.dataset.set,v);tick();tabSettings()})}
-function voiceTest(){const n=K.sayTest(),el=$('#voice-name');if(el)el.textContent=n?t('voiceUsing',{name:n}):''}
+function voiceTest(){K.sayTest()}
 async function tabActivity(){const el=$('#tab-activity'),L=lang(),prog=await K.progressAll(),hist=await K.history(25),p=await K.profile();
   const rows=C.GAMES.map(g=>{const r=prog.find(x=>x.gameId===g.id)||{plays:0,seconds:0,coins:0};return `<tr><td>${esc(g.title[L])}</td><td class="num">${r.plays}</td><td class="num">${esc(t('minutesShort',{n:Math.round(r.seconds/60)}))}</td><td class="num">${r.coins}</td></tr>`}).join('');
   el.innerHTML=`<p><b>${esc(p?p.name:'')}</b> · ${COIN.replace('<svg','<svg width="18" height="18"')} ${p?p.balance|0:0} (${p?p.totalEarned|0:0} total)</p>
