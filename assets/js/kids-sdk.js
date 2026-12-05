@@ -216,7 +216,13 @@ function noPinchZoom(){if(window.__kgNoZoom)return;window.__kgNoZoom=1;
   let lastTap=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-lastTap<320&&e.target.closest&&e.target.closest('.stage'))e.preventDefault();lastTap=n},{passive:false});
 }
 function injectGameChrome(){
-  const css=`#kg-bar{position:relative;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px max(12px,env(safe-area-inset-right,0px)) 8px max(12px,env(safe-area-inset-left,0px));padding-top:calc(8px + env(safe-area-inset-top,0px));background:rgba(8,10,28,.92);border-bottom:1px solid rgba(255,255,255,.12);font-family:'Andika','Baloo Bhaijaan 2','Trebuchet MS',system-ui,sans-serif;color:#fff}
+  // a long press on the game window should not open the phone's copy/save menu
+  document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('.stage'))e.preventDefault()});
+  const css=`/* no grey/blue flash or text selection when tapping and holding the game window */
+html{-webkit-tap-highlight-color:transparent}
+.stage,.stage *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.stage canvas{outline:none}
+#kg-bar{position:relative;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px max(12px,env(safe-area-inset-right,0px)) 8px max(12px,env(safe-area-inset-left,0px));padding-top:calc(8px + env(safe-area-inset-top,0px));background:rgba(8,10,28,.92);border-bottom:1px solid rgba(255,255,255,.12);font-family:'Andika','Baloo Bhaijaan 2','Trebuchet MS',system-ui,sans-serif;color:#fff}
 #kg-bar a,#kg-bar button,#kg-bar .kg-coins{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:4px 14px 4px 6px;border-radius:999px;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.18);color:#fff;text-decoration:none;font-weight:700;font-size:1rem;cursor:pointer}
 #kg-bar a:focus-visible{outline:3px solid #ffc93c;outline-offset:2px}
 #kg-bar .kg-home svg{width:30px;height:30px}
