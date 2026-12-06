@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Samirverse has a new home</title>
+<style>
+  html,body{height:100%;margin:0}
+  body{display:grid;place-items:center;padding:24px;box-sizing:border-box;background:#0b1030;color:#fff;
+       font:600 1.2rem/1.5 system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;text-align:center}
+  .box{max-width:420px} .big{font-size:3.4rem} h1{font-size:1.6rem;margin:.3em 0}
+  a{display:inline-block;margin-top:12px;padding:12px 26px;border-radius:999px;background:#ffc93c;color:#1a1033;text-decoration:none;font-weight:800}
+</style>
+</head>
+<body>
+<div class="box" id="box">
+  <div class="big">🏡🚀</div>
+  <h1 id="t">Samirverse has a new home!</h1>
+  <p id="p">Taking you there now… your players and coins are coming with you.</p>
+  <a id="go" href="https://polite-smoke-09bf22410.3.azurestaticapps.net/">Go now</a>
+</div>
+<script>
+/* Samirverse moved from this address (GitHub Pages) to its new home.
+   This page packs the players, coins, settings and game saves kept on this device for the old address,
+   and opens the same page at the new address, which unpacks them (see kids-sdk.js, "moving to a new address").
+   The packed data travels after the # in the link, which browsers never send to any server. */
+(function(){
+  var NEW_HOME='https://polite-smoke-09bf22410.3.azurestaticapps.net/';
+  var OLD_ROOT='/Samirverse/';
+  var STORES=['profiles','ledger','progress','meta'];
+  var ar=false;try{ar=(JSON.parse(localStorage.getItem('kg-settings')||'{}').lang==='ar')}catch(e){}
+  if(ar){document.documentElement.lang='ar';document.getElementById('box').dir='rtl';
+    document.getElementById('t').textContent='عالم سمير انتقل إلى بيت جديد!';
+    document.getElementById('p').textContent='ننقلك إليه الآن… لاعبوك وعملاتك ينتقلون معك.';
+    document.getElementById('go').textContent='اذهب الآن'}
+
+  var path=location.pathname,rel=path.indexOf(OLD_ROOT)===0?path.slice(OLD_ROOT.length):'';
+  if(/(^|\/)404\.html$/.test(rel))rel='';
+  var target=NEW_HOME+rel+location.search;
+
+  function readDB(){return new Promise(function(done){
+    var out={},req;try{req=indexedDB.open('game-galaxy')}catch(e){return done(out)}
+    var t=setTimeout(function(){done(out)},4000);
+    req.onupgradeneeded=function(){/* nothing was saved here */};
+    req.onerror=function(){clearTimeout(t);done(out)};
+    req.onsuccess=function(){var db=req.result,left=0;
+      var names=STORES.filter(function(s){return db.objectStoreNames.contains(s)});
+      if(!names.length){clearTimeout(t);return done(out)}
+      left=names.length;
+      names.forEach(function(s){var r=db.transaction(s,'readonly').objectStore(s).getAll();
+        r.onsuccess=function(){out[s]=r.result||[];if(!--left){clearTimeout(t);done(out)}};
+        r.onerror=function(){if(!--left){clearTimeout(t);done(out)}}})}})}
+  function pack(obj){var bytes=new TextEncoder().encode(JSON.stringify(obj)),tag='j';
+    var finish=function(b){var s='';for(var i=0;i<b.length;i+=0x8000)s+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));
+      return tag+btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+    if(window.CompressionStream){return new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()
+      .then(function(a){tag='z';return finish(new Uint8Array(a))},function(){return finish(bytes)})}
+    return Promise.resolve(finish(bytes))}
+  function cleanUp(){var jobs=[];
+    try{jobs.push(navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister()})}))}catch(e){}
+    try{jobs.push(caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k)})}))}catch(e){}
+    return Promise.all(jobs).catch(function(){})}
+
+  var data={v:1,from:location.host,ls:{},db:{}};
+  try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(!/^kg-wc/.test(k)&&k.indexOf('kgdb:')!==0)data.ls[k]=localStorage.getItem(k)}}catch(e){}
+  // older browsers without IndexedDB kept the saves in localStorage ("kgdb:<store>")
+  try{STORES.forEach(function(s){var v=localStorage.getItem('kgdb:'+s);if(v)data.db[s]=Object.values(JSON.parse(v))})}catch(e){}
+  readDB().then(function(db){for(var s in db)data.db[s]=db[s];
+    var has=(data.db.profiles&&data.db.profiles.length)||Object.keys(data.ls).length;
+    return has?pack(data).then(function(h){return '#kg-move='+h}):''})
+  .catch(function(){return ''})
+  .then(function(hash){document.getElementById('go').href=target+hash;
+    return cleanUp().then(function(){setTimeout(function(){location.replace(target+hash)},1200)})});
+})();
+</script>
+</body>
+</html>
